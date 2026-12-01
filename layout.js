@@ -43,7 +43,61 @@
         '</div>' +
     '</div>';
 
-    aside.innerHTML =
+    // 首页走参考站那套顶部栏（logo + 胶囊搜索 + 图标区 + 黄色二级导航）
+    var isBzHome = (active === 'home' && hasApp);
+    function bzIcon(name) {
+        var p = {
+            search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+            chat: '<path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/>',
+            star: '<path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/>',
+            flame: '<path d="M12 3c3.2 3 5 5.4 5 8.4A5 5 0 0 1 7 11.4C7 8.4 8.8 6 12 3z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.2-2.6-3-4.4-1.8 1.8-3 2.8-3 4.4a3 3 0 0 0 3 3z"/>',
+            grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+            chevron: '<path d="M6 9l6 6 6-6"/>'
+        }[name] || '';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    }
+    var bzCats = ['全部', '工具', '游戏', 'apk', '文件', '软件'];
+    var bzHomeHtml =
+        '<div class="bz-header">' +
+            '<a class="bz-logo" href="' + base + 'index.html" aria-label="BENBAIJIE 首页">' +
+                '<img src="' + base + 'logo.webp" alt="BENBAIJIE">' +
+                '<span class="bz-logo-text"><b>BENBAIJIE</b><span>资源下载站</span></span>' +
+            '</a>' +
+            '<form class="bz-search" id="heroSearchForm" role="search" autocomplete="off">' +
+                bzIcon('search') +
+                '<input type="search" id="heroSearchInput" placeholder="搜索资源：模组加载器、小助手、工具…" aria-label="搜索资源">' +
+                '<button type="submit" id="heroSearchBtn">搜索</button>' +
+            '</form>' +
+            '<div class="bz-head-tools">' +
+                '<a class="bz-icon-btn" href="' + base + 'chat.html" title="聊天" aria-label="聊天">' + bzIcon('chat') + '</a>' +
+                '<button class="bz-icon-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
+                '<button class="bz-icon-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>' +
+                '<a class="bz-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
+            '</div>' +
+        '</div>' +
+        '<nav class="bz-navmenu" aria-label="导航">' +
+            '<div class="bz-catmenu">' +
+                '<a href="' + base + 'library.html">' + bzIcon('star') + '最新上架</a>' +
+                '<a href="' + base + 'library.html?sort=hot">' + bzIcon('flame') + '热门排行</a>' +
+                '<a href="' + base + 'library.html">' + bzIcon('grid') + '全部资源</a>' +
+            '</div>' +
+            '<div class="bz-mega-wrap">' +
+                '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false">' +
+                    bzIcon('chevron') + '分类浏览' +
+                '</button>' +
+                '<div class="bz-mega" id="bzMega">' +
+                    '<div class="bz-mega-head"><b>按分类浏览</b><span>工具、软件、游戏与 apk 资源都在这里</span></div>' +
+                    '<div class="bz-mega-grid">' +
+                        bzCats.map(function (c) {
+                            var href = base + 'library.html' + (c === '全部' ? '' : '?cat=' + encodeURIComponent(c));
+                            return '<a href="' + href + '">' + c + '</a>';
+                        }).join('') +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+        '</nav>';
+
+    aside.innerHTML = isBzHome ? bzHomeHtml :
         '<div class="topbar">' +
             '<a class="logo-area" href="' + base + 'index.html" aria-label="BENBAIJIE 资源下载站首页">' +
                 '<span class="brand-mark"><img src="' + base + 'logo.webp" alt="BENBAIJIE"></span>' +
@@ -204,6 +258,30 @@
         window.addEventListener('resize', function () { if (isOpen) place(); });
         window.addEventListener('scroll', function () { if (isOpen) place(); }, true);
         drop.addEventListener('click', function () { setOpen(false); });
+    })();
+
+    // 首页「分类浏览」面板
+    (function bindBzMega() {
+        var btn = aside.querySelector('#bzMegaBtn');
+        var mega = aside.querySelector('#bzMega');
+        if (!btn || !mega) return;
+        function setOpen(v) {
+            mega.classList.toggle('is-open', v);
+            btn.classList.toggle('is-open', v);
+            btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(!mega.classList.contains('is-open'));
+        });
+        document.addEventListener('click', function (e) {
+            if (!mega.classList.contains('is-open')) return;
+            if (mega.contains(e.target) || btn.contains(e.target)) return;
+            setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
+        });
     })();
 
     // 深浅色切换 + 顶栏高度同步（避免固定顶栏遮住内容）
