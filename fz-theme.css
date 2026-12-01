@@ -1171,3 +1171,240 @@ html[data-theme="dark"] .sponsor-close{background:#2a3038;color:#9db2c8}
 html[data-theme="dark"] .sponsor-close:hover{background:#333a44}
 html[data-theme="dark"] .sponsor-qr{background:#2a3038}
 
+/* -----------------------------------------------------------------
+   首页推荐区：参考 byrutgame.org 的深灰 + 绿，竖版海报网格
+   只作用于 .home-portal .portal-featured，其他页面和列表页不受影响
+   ----------------------------------------------------------------- */
+html[data-theme] .home-portal > .portal-main .portal-featured{
+    background:#0e0e11 !important;
+    border:1px solid #1f1f24 !important;
+    border-radius:12px !important;
+    padding:13px 15px 16px !important;
+    box-shadow:0 18px 40px -32px rgba(0,0,0,.9) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+}
+html[data-theme] .home-portal > .portal-main .portal-featured .featured-head{
+    border-bottom:1px solid #1f1f24 !important;
+    padding:0 2px 9px !important;
+    margin:0 0 9px !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-cat{
+    color:#a1a1aa !important;
+    font-size:13px !important;
+    font-weight:600 !important;
+    padding:5px 10px !important;
+    border-radius:4px !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-cat:hover{
+    color:#e4e4e7 !important;
+    background:rgba(255,255,255,.05) !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-cat.active{
+    color:#63b814 !important;
+    background:rgba(99,184,20,.12) !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-sorts{
+    gap:16px !important;
+    padding:0 2px 10px !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-sort{
+    color:#71717a !important;
+    font-size:12.5px !important;
+}
+html[data-theme] .home-portal .portal-featured .ft-sort:hover{color:#a1a1aa !important}
+html[data-theme] .home-portal .portal-featured .ft-sort.active{
+    color:#63b814 !important;
+    font-weight:600 !important;
+}
+html[data-theme] .home-portal .portal-featured .f-btn{
+    background:transparent !important;
+    border:1px solid #27272b !important;
+    color:#a1a1aa !important;
+    border-radius:5px !important;
+    font-size:12px !important;
+    padding:5px 11px !important;
+}
+html[data-theme] .home-portal .portal-featured .f-btn:hover{
+    border-color:#63b814 !important;
+    color:#63b814 !important;
+}
+
+/* 网格：桌面三列，卡片是 2:3 海报 */
+html[data-theme] .download-grid.home-featured{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:20px 14px !important;
+    margin:0 !important;
+}
+html[data-theme] .home-portal .software-card.home-card-item{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:0 !important;
+    background:#111114 !important;
+    border:1px solid #1d1d21 !important;
+    border-radius:4px !important;
+    box-shadow:none !important;
+    padding:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    transform:none !important;
+}
+html[data-theme] .home-portal .software-card.home-card-item:hover{
+    transform:none !important;
+    border-color:#2c2c32 !important;
+    box-shadow:0 12px 24px -6px rgba(0,0,0,.55) !important;
+}
+html[data-theme] .home-portal .home-card-item .software-img{
+    flex:0 0 auto !important;
+    width:100% !important;
+    min-width:0 !important;
+    height:auto !important;
+    min-height:0 !important;
+    align-self:auto !important;
+    aspect-ratio:2 / 3 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:#17171b !important;
+    overflow:hidden !important;
+}
+html[data-theme] .home-portal .home-card-item .software-img img{
+    position:absolute !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:cover !important;
+    padding:0 !important;
+    transform:none !important;
+    transition:transform .45s cubic-bezier(.2,.7,.3,1) !important;
+}
+html[data-theme] .home-portal .home-card-item:hover .software-img img{
+    transform:scale(1.04) !important;
+}
+
+/* 海报上的角标：左上分类、左下大小、右上置顶图钉 */
+html[data-theme] .home-portal .home-card-item .hc-cat{
+    position:absolute !important;
+    top:7px !important;
+    left:7px !important;
+    z-index:3 !important;
+    max-width:70% !important;
+    padding:2px 6px !important;
+    border-radius:3px !important;
+    background:rgba(99,184,20,.92) !important;
+    color:#0b0b0d !important;
+    font-size:10.5px !important;
+    font-weight:700 !important;
+    line-height:1.5 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+}
+html[data-theme] .home-portal .home-card-item .hc-size{
+    position:absolute !important;
+    left:7px !important;
+    bottom:7px !important;
+    z-index:3 !important;
+    padding:2px 6px !important;
+    border-radius:3px !important;
+    background:rgba(10,10,12,.85) !important;
+    color:#d4d4d8 !important;
+    font-size:10.5px !important;
+    line-height:1.5 !important;
+}
+html[data-theme] .home-portal .home-card-item .hc-pin{
+    top:7px !important;
+    right:7px !important;
+    width:21px !important;
+    height:21px !important;
+    border-radius:3px !important;
+    border:1px solid rgba(255,255,255,.16) !important;
+    background:rgba(10,10,12,.72) !important;
+    color:#a1a1aa !important;
+    opacity:.8 !important;
+}
+html[data-theme] .home-portal .home-card-item .hc-pin.is-pinned{
+    color:#63b814 !important;
+    border-color:rgba(99,184,20,.5) !important;
+    background:rgba(99,184,20,.16) !important;
+    opacity:1 !important;
+}
+html[data-theme] button.hc-pin:hover{
+    color:#e4e4e7 !important;
+    background:rgba(255,255,255,.14) !important;
+}
+html[data-theme] .home-portal .home-card-item:hover .hc-pin{opacity:1 !important}
+html[data-theme] .home-portal .home-card-item .hc-fallback{
+    background:linear-gradient(135deg,#1f2a17,#111114) !important;
+    color:#63b814 !important;
+}
+
+/* 文字区：标题两行截断，下面是年份 / 下载 / 浏览 */
+html[data-theme] .home-portal .home-card-item .hc-body{
+    display:block !important;
+    padding:8px 9px 9px !important;
+}
+html[data-theme] .home-portal .home-card-item .hc-name{
+    display:-webkit-box !important;
+    -webkit-line-clamp:2 !important;
+    -webkit-box-orient:vertical !important;
+    overflow:hidden !important;
+    min-height:38px !important;
+    font-size:13px !important;
+    font-weight:500 !important;
+    line-height:1.45 !important;
+    color:#e4e4e7 !important;
+    white-space:normal !important;
+    text-overflow:clip !important;
+    transition:color .18s ease !important;
+}
+html[data-theme] .home-portal .home-card-item:hover .hc-name{color:#63b814 !important}
+html[data-theme] .home-portal .home-card-item .hc-meta{
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+    margin-top:5px !important;
+    padding:0 !important;
+    font-size:11px !important;
+    color:#71717a !important;
+    white-space:nowrap !important;
+}
+html[data-theme] .home-portal .home-card-item .hc-meta span:first-child{color:#a1a1aa !important}
+html[data-theme] .home-portal .home-card-item .hc-meta .hc-dl-count{color:#63b814 !important}
+html[data-theme] .home-portal .home-card-item .hc-meta .hc-dl-count::before{content:"↓ "}
+html[data-theme] .home-portal .home-card-item .hc-meta .hc-views::before{content:"◎ "}
+
+/* 入场：卡片依次上浮淡入 */
+@keyframes hf-rise{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+}
+html[data-theme] .download-grid.home-featured .home-card-item{
+    animation:hf-rise .45s cubic-bezier(.22,.9,.3,1) both !important;
+}
+html[data-theme] .download-grid.home-featured .home-card-item:nth-child(2){animation-delay:.05s !important}
+html[data-theme] .download-grid.home-featured .home-card-item:nth-child(3){animation-delay:.1s !important}
+html[data-theme] .download-grid.home-featured .home-card-item:nth-child(4){animation-delay:.15s !important}
+html[data-theme] .download-grid.home-featured .home-card-item:nth-child(5){animation-delay:.2s !important}
+html[data-theme] .download-grid.home-featured .home-card-item:nth-child(6){animation-delay:.25s !important}
+
+@media (max-width:860px){
+    html[data-theme] .download-grid.home-featured{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:14px 10px !important;
+    }
+    html[data-theme] .home-portal .portal-featured{padding:11px 12px 13px !important}
+    html[data-theme] .home-portal .home-card-item .hc-name{
+        font-size:12.5px !important;
+        min-height:36px !important;
+    }
+}
+@media (max-width:520px){
+    html[data-theme] .download-grid.home-featured{gap:12px 8px !important}
+    html[data-theme] .home-portal .home-card-item .hc-cat,
+    html[data-theme] .home-portal .home-card-item .hc-size{
+        font-size:10px !important;
+        padding:1px 5px !important;
+    }
+}
+
+

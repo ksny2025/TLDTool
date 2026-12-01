@@ -1176,27 +1176,26 @@
 
     function homeCompactHtml(s) {
         var im = imgSrc(s);
+        var catLabel = T(s.category || '其他');
+        var year = String(s.date || '').slice(0, 4);
         var h = '<div class="software-card home-card-item" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">';
-        h += homePinHtml(s);
         h += '<div class="software-img"' + (im ? ' data-img-src="' + esc(im.src) + '"' : '') + '>';
         h += '<span class="hc-fallback">' + esc(String(s.name || '?').charAt(0)) + '</span>';
         if (im) {
-            h += '<img src="' + esc(im.src) + '" alt="' + esc(s.name) + '"'
+            h += '<img src="' + esc(im.src) + '" alt="' + esc(s.name) + '" loading="lazy"'
                + (im.fb ? ' data-fb="' + esc(im.fb) + '"' : '') + '>';
         }
-        h += '</div><div class="hc-body">';
+        h += '<span class="hc-cat">' + esc(catLabel) + '</span>';
+        if (s.size) h += '<span class="hc-size">' + esc(s.size) + '</span>';
+        h += homePinHtml(s);
+        h += '</div>';
+        h += '<div class="hc-body">';
         h += '<div class="hc-name">' + esc(s.name) + '</div>';
-        h += '<div class="hc-desc">' + esc(s.desc) + '</div>';
-        var hcVer = String(s.version || '-').replace(/^v\s*/i, '');
-        h += '<div class="hc-meta">v' + esc(hcVer)
-           + ' · ' + esc(s.size || '-')
-           + ' · ' + esc(T('下载')) + ' ' + (downloads[s.id] || 0)
-           + ' · ' + esc(T('浏览')) + ' ' + num(s.views) + '</div>';
-        h += '</div>';
-        if (mirrors(s).length) {
-            h += '<button type="button" class="download-btn hc-dl" data-id="' + esc(s.id) + '">' + T('下载') + '</button>';
-        }
-        h += '</div>';
+        h += '<div class="hc-meta">';
+        if (year) h += '<span>' + esc(year) + '</span>';
+        h += '<span class="hc-dl-count" data-soft="' + esc(s.id) + '">' + (downloads[s.id] || 0) + '</span>';
+        h += '<span class="hc-views">' + num(s.views) + '</span>';
+        h += '</div></div></div>';
         return h;
     }
 
@@ -1424,7 +1423,7 @@
             if (hcPinned.length) {
                 featured = hcPinned.concat(featured.filter(function(s) { return !s.pinned; }));
             }
-            featured = featured.slice(0, 4);
+            featured = featured.slice(0, 6);
             homeFeatured.innerHTML = featured.map(function(s) { return homeCompactHtml(s); }).join('');
         }
 
