@@ -1160,9 +1160,24 @@
         return isAdmin() || uploadOpen;
     }
 
+    var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M9 4h6"/><path d="M10 4v5.6L7.6 12a1 1 0 0 0 .7 1.7h7.4a1 1 0 0 0 .7-1.7L14 9.6V4"/><path d="M12 13.7V20"/></svg>';
+
+    // 卡片右上角置顶标识：置顶资源所有人可见；管理员额外可以点击切换
+    function homePinHtml(s) {
+        var pinned = !!s.pinned;
+        if (isAdmin()) {
+            return '<button type="button" class="hc-pin pin-toggle' + (pinned ? ' is-pinned' : '')
+                + '" data-pinned="' + (pinned ? '1' : '0') + '" title="'
+                + (pinned ? T('取消置顶') : T('置顶')) + '">' + PIN_ICON + '</button>';
+        }
+        return pinned ? '<span class="hc-pin is-pinned" title="' + T('已置顶') + '">' + PIN_ICON + '</span>' : '';
+    }
+
     function homeCompactHtml(s) {
         var im = imgSrc(s);
         var h = '<div class="software-card home-card-item" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">';
+        h += homePinHtml(s);
         h += '<div class="software-img"' + (im ? ' data-img-src="' + esc(im.src) + '"' : '') + '>';
         h += '<span class="hc-fallback">' + esc(String(s.name || '?').charAt(0)) + '</span>';
         if (im) {
@@ -1402,7 +1417,14 @@
                 if (homeSortMode === 'likes') return num(b.likes) - num(a.likes);
                 if (homeSortMode === 'dl') return (downloads[b.id] || 0) - (downloads[a.id] || 0);
                 return String(b.date || '').localeCompare(String(a.date || ''));
-            }).slice(0, 4);
+            });
+            // 置顶资源始终排在最前，其余按当前排序
+            var hcPinned = featured.filter(function(s) { return !!s.pinned; })
+                .sort(function(a, b) { return (b.pin_time || 0) - (a.pin_time || 0); });
+            if (hcPinned.length) {
+                featured = hcPinned.concat(featured.filter(function(s) { return !s.pinned; }));
+            }
+            featured = featured.slice(0, 4);
             homeFeatured.innerHTML = featured.map(function(s) { return homeCompactHtml(s); }).join('');
         }
 
@@ -2359,6 +2381,16 @@
             if (rejectBtn && !confirm('拒绝将删除「' + (item.name || '') + '」及其文件，确定？')) return;
             apiPost('/api/software_approve', { token: getToken(), id: id, action: act }).then(function(res) {
                 if (res.ok) { toast(act === 'approve' ? '已通过审核' : '已拒绝并删除'); load(); }
+                else toast(res.error || '操作失败');
+            }).catch(function() {});
+            return;
+        }
+        var pinBtn = e.target.closest('.pin-toggle');
+        if (pinBtn) {
+            if (!isAdmin()) return;
+            var toPin = pinBtn.getAttribute('data-pinned') !== '1';
+            apiPost('/api/resource_pin', { token: getToken(), id: id, pinned: toPin }).then(function(res) {
+                if (res.ok) { toast(toPin ? '已置顶' : '已取消置顶'); load(); }
                 else toast(res.error || '操作失败');
             }).catch(function() {});
             return;
@@ -3893,6 +3925,7 @@
         '分区': 'Category', '热门': 'Hot', '其他': 'Other', '模组': 'Mods',
         '点赞': 'Like', '已点赞': 'Liked', '收藏': 'Favorite', '已收藏': 'Favorited',
         '浏览': 'Views', '发表回复': 'Post reply', '上传': 'Uploaded by',
+        '置顶': 'Pin', '取消置顶': 'Unpin', '已置顶': 'Pinned',
         '暂无回复，来说两句吧': 'No replies yet — say something',
         '登录后即可点赞、收藏和回复，': 'Log in to like, favorite and reply. ', '点此登录': 'Log in',
         '回复内容不能为空': 'Reply cannot be empty', '回复失败': 'Reply failed',

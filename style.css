@@ -4314,6 +4314,64 @@ main.main-content {
     box-shadow: none;
 }
 
+/* 卡片右上角置顶标识：置顶资源所有人可见，管理员可点击切换 */
+.hc-pin {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 3;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: rgba(12, 18, 28, 0.5);
+    color: #8292a8;
+    opacity: 0.5;
+    cursor: default;
+    transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.hc-pin svg {
+    width: 13px;
+    height: 13px;
+}
+
+.hc-pin.is-pinned {
+    color: #ffcf5c;
+    border-color: rgba(255, 207, 92, 0.45);
+    background: rgba(255, 207, 92, 0.14);
+    opacity: 1;
+}
+
+button.hc-pin {
+    cursor: pointer;
+}
+
+button.hc-pin:hover,
+.home-card-item:hover .hc-pin {
+    opacity: 1;
+}
+
+button.hc-pin:hover {
+    color: #eaf2fc;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+button.hc-pin.is-pinned:hover {
+    color: #ffcf5c;
+    background: rgba(255, 207, 92, 0.24);
+    border-color: rgba(255, 207, 92, 0.6);
+}
+
+.home-card-item .hc-name {
+    padding-right: 24px;
+}
+
 .home-hot-list {
     display: flex;
     flex-direction: column;
@@ -7071,3 +7129,29 @@ html[data-theme="dark"] .dl-search-clear:hover {
     background: rgba(255, 255, 255, 0.18) !important;
     color: #e8e8e8 !important;
 }
+
+/* 浅色主题：主页卡片置顶标识 */
+html[data-theme="light"] .hc-pin {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #8b98a9;
+}
+
+html[data-theme="light"] .hc-pin.is-pinned {
+    background: rgba(255, 207, 92, 0.22);
+    border-color: rgba(214, 160, 26, 0.5);
+    color: #b47b06;
+}
+
+html[data-theme="light"] button.hc-pin:hover {
+    color: #1e232b;
+    background: #f1f4f8;
+    border-color: rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="light"] button.hc-pin.is-pinned:hover {
+    color: #8a5d00;
+    background: rgba(255, 207, 92, 0.34);
+    border-color: rgba(214, 160, 26, 0.65);
+}
+
