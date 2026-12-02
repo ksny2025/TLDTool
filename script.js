@@ -1101,12 +1101,14 @@
         var raw = s.image ? String(s.image) : '';
         if (!raw) return null;
         if (/^https?:/i.test(raw)) return { src: raw, fb: '' };
-        var rel = raw.replace(/^\/+/, '');
-        // 线上优先读仓库里的静态图（CDN 直出），加载不出来再回退后端隧道
+        var orig = raw.replace(/^\/+/, '');
+        // 线上优先读仓库里的静态图（CDN 直出），加载不出来再回退后端
+        // 接口里的封面有两种写法：/dlimg/dl_xxx.webp 和裸文件名 DLSS5.webp，
+        // 统一落到 dlimg/ 目录，否则裸文件名在线上会 404
         if (window.__API_BASE) {
-            return { src: rel, fb: window.__API_BASE + '/' + rel };
+            return { src: 'dlimg/' + raw.split('/').pop(), fb: window.__API_BASE + '/' + orig };
         }
-        return { src: raw, fb: '' };
+        return { src: '/' + orig, fb: '' };
     }
 
     function cardHtml(s, withTools, isHot) {
