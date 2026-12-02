@@ -1529,3 +1529,125 @@ html[data-theme="dark"] .bz-footer-navi {
         display: none;
     }
 }
+
+/* ---------- 顶栏里的音乐按钮（旧版播放器搬到新版顶栏） ---------- */
+.bz-header .music-player {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    flex: none;
+    z-index: 40;
+}
+
+.bz-header .music-disc {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: var(--bz-soft);
+    color: var(--bz-ink-2);
+}
+
+.bz-header .music-disc:hover {
+    border: 0;
+    transform: none;
+    background: var(--bz-nav);
+    color: var(--bz-nav-ink);
+}
+
+.bz-header .music-note svg {
+    width: 17px;
+    height: 17px;
+}
+
+.bz-header .music-ring {
+    display: none;
+}
+
+.bz-header .music-panel {
+    left: auto;
+    right: 0;
+    top: calc(100% + 12px);
+    z-index: 90;
+    border-radius: 12px;
+    box-shadow: 0 18px 38px -16px rgba(0, 0, 0, .4);
+}
+
+html[data-theme="light"] .bz-header .music-panel {
+    background: #fff;
+    color: #2b2b2b;
+}
+
+/* 顶栏在窄屏时把音乐和语言按钮收起来，避免挤爆 */
+@media (max-width: 640px) {
+    .bz-header .music-player,
+    .bz-header #langBtn {
+        display: none;
+    }
+
+    .bz-header {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .bz-logo-text {
+        display: none;
+    }
+
+    .bz-search {
+        padding: 0 4px 0 10px;
+    }
+
+    .bz-search button {
+        display: none;
+    }
+
+    .bz-search input {
+        font-size: 12.5px;
+    }
+
+    .bz-head-tools {
+        gap: 2px;
+    }
+
+    .bz-head-tools .bz-icon-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    .bz-login {
+        height: 28px;
+        padding: 0 11px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bz-header .bz-login {
+        display: none;
+    }
+
+    .bz-header .bz-search {
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+
+    .bz-header .bz-search input {
+        font-size: 12px;
+    }
+
+    .bz-navmenu {
+        padding: 0 4px;
+    }
+
+    .bz-catmenu a {
+        padding: 0 9px;
+        font-size: 12.5px;
+        gap: 5px;
+    }
+
+    .bz-mega-btn {
+        padding: 0 9px;
+        font-size: 12.5px;
+    }
+}

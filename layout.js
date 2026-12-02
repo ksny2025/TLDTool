@@ -12,39 +12,7 @@
     var active = (document.body && document.body.getAttribute('data-nav')) || '';
     var hasApp = document.body && document.body.hasAttribute('data-has-app');
 
-    function navItem(page, label, file) {
-        return '<a class="nav-item' + (active === page ? ' active' : '') + '" data-page="' + page +
-            '" href="' + base + file + '">' + label + '</a>';
-    }
-
-    // 导航下拉：资源分类（点一下展开/再点收起）
-    var navCats = ['全部', '工具', '游戏', 'apk', '文件', '软件'];
-    var curCat = '';
-    try {
-        curCat = new URLSearchParams(location.search).get('cat') || '';
-    } catch (e) {}
-    function dropLink(cat, label) {
-        var href = base + 'library.html' + (cat === '全部' ? '' : '?cat=' + encodeURIComponent(cat));
-        var on = (cat === '全部' ? (!curCat || curCat === '全部') : curCat === cat);
-        return '<a href="' + href + '" role="menuitem"' + (on ? ' class="on"' : '') + '>' + label + '</a>';
-    }
-    var dropHtml = '<div class="nav-drop-wrap">' +
-        '<a class="nav-item nav-drop-trigger' + (active === 'library' ? ' active' : '') + '" data-page="library"' +
-            ' href="' + base + 'library.html" aria-haspopup="true" aria-expanded="false">资源库' +
-            '<svg class="nav-drop-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
-        '</a>' +
-        '<div class="nav-dropdown" id="navDropdown" role="menu" aria-label="资源分类">' +
-            dropLink('全部', '全部资源') +
-            dropLink('工具', '工具') +
-            dropLink('游戏', '游戏') +
-            dropLink('apk', 'apk') +
-            dropLink('文件', '文件') +
-            dropLink('软件', '软件') +
-        '</div>' +
-    '</div>';
-
-    // 首页走参考站那套顶部栏（logo + 胶囊搜索 + 图标区 + 黄色二级导航）
-    var isBzHome = (active === 'home' && hasApp);
+    // 全站统一用参考站那套顶部栏（logo + 胶囊搜索 + 图标区 + 黄色二级导航）
     function bzIcon(name) {
         var p = {
             search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
@@ -52,11 +20,16 @@
             star: '<path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/>',
             flame: '<path d="M12 3c3.2 3 5 5.4 5 8.4A5 5 0 0 1 7 11.4C7 8.4 8.8 6 12 3z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.2-2.6-3-4.4-1.8 1.8-3 2.8-3 4.4a3 3 0 0 0 3 3z"/>',
             grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+            user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.4 7.4 0 0 1 14.4 0"/>',
             chevron: '<path d="M6 9l6 6 6-6"/>'
         }[name] || '';
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     }
     var bzCats = ['全部', '工具', '游戏', 'apk', '文件', '软件'];
+    function bzNavLink(page, file, label, icon) {
+        return '<a href="' + base + file + '"' + (active === page ? ' class="is-on"' : '') + '>' +
+            bzIcon(icon) + label + '</a>';
+    }
     var bzHomeHtml =
         '<div class="bz-header">' +
             '<a class="bz-logo" href="' + base + 'index.html" aria-label="BENBAIJIE 首页">' +
@@ -69,55 +42,12 @@
                 '<button type="submit" id="heroSearchBtn">搜索</button>' +
             '</form>' +
             '<div class="bz-head-tools">' +
-                '<a class="bz-icon-btn" href="' + base + 'chat.html" title="聊天" aria-label="聊天">' + bzIcon('chat') + '</a>' +
-                '<button class="bz-icon-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
-                '<button class="bz-icon-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>' +
-                '<a class="bz-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
-            '</div>' +
-        '</div>' +
-        '<nav class="bz-navmenu" aria-label="导航">' +
-            '<div class="bz-catmenu">' +
-                '<a href="' + base + 'library.html">' + bzIcon('star') + '最新上架</a>' +
-                '<a href="' + base + 'library.html?sort=hot">' + bzIcon('flame') + '热门排行</a>' +
-                '<a href="' + base + 'library.html">' + bzIcon('grid') + '全部资源</a>' +
-            '</div>' +
-            '<div class="bz-mega-wrap">' +
-                '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false">' +
-                    bzIcon('chevron') + '分类浏览' +
-                '</button>' +
-                '<div class="bz-mega" id="bzMega">' +
-                    '<div class="bz-mega-head"><b>按分类浏览</b><span>工具、软件、游戏与 apk 资源都在这里</span></div>' +
-                    '<div class="bz-mega-grid">' +
-                        bzCats.map(function (c) {
-                            var href = base + 'library.html' + (c === '全部' ? '' : '?cat=' + encodeURIComponent(c));
-                            return '<a href="' + href + '">' + c + '</a>';
-                        }).join('') +
-                    '</div>' +
-                '</div>' +
-            '</div>' +
-        '</nav>';
-
-    aside.innerHTML = isBzHome ? bzHomeHtml :
-        '<div class="topbar">' +
-            '<a class="logo-area" href="' + base + 'index.html" aria-label="BENBAIJIE 资源下载站首页">' +
-                '<span class="brand-mark"><img src="' + base + 'logo.webp" alt="BENBAIJIE"></span>' +
-                '<span class="brand-text">' +
-                    '<b class="brand-name">BENBAIJIE</b>' +
-                    '<span class="brand-sub">资源下载站</span>' +
-                '</span>' +
-            '</a>' +
-            '<form class="hero-search top-search" id="heroSearchForm" role="search" autocomplete="off">' +
-                '<span class="hero-search-icon">⌕</span>' +
-                '<input type="search" id="heroSearchInput" placeholder="搜索资源：模组加载器、小助手、工具…" aria-label="搜索资源">' +
-                '<button type="submit" class="hero-search-btn" id="heroSearchBtn">搜索</button>' +
-            '</form>' +
-            '<div class="topbar-actions">' +
                 '<div class="music-player" id="musicPlayer">' +
                     '<button type="button" class="music-disc" id="musicDisc" aria-label="打开音乐播放器">' +
                         '<span class="music-ring"></span>' +
                         '<img class="music-disc-img" id="musicDiscImg" alt="" style="display:none;">' +
                         '<span class="music-note" id="musicNote">' +
-                            '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3v10.6a3 3 0 1 0 2 2.7V7h4V3h-6z"/></svg>' +
+                            '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3v10.6a3 3 0 1 0 2 2.7V7h4V3h-6z"/></svg>' +
                         '</span>' +
                     '</button>' +
                     '<div class="music-panel" id="musicPanel">' +
@@ -145,28 +75,36 @@
                         '<ul class="music-list" id="musicList"></ul>' +
                     '</div>' +
                 '</div>' +
-                '<button class="theme-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
-                '<a class="top-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
-                '<button class="lang-btn top-lang" id="langBtn" type="button">EN</button>' +
+                '<a class="bz-icon-btn" href="' + base + 'chat.html" title="聊天室" aria-label="聊天室">' + bzIcon('chat') + '</a>' +
+                '<button class="bz-icon-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
+                '<button class="bz-icon-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>' +
+                '<a class="bz-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
             '</div>' +
         '</div>' +
-        '<div class="nav-links">' +
-            navItem('home', '主页', 'index.html') +
-            dropHtml +
-            navItem('chat', '聊天', 'chat.html') +
-            navItem('profile', '我的', 'profile.html') +
-            '<div class="nav-slider" id="navSlider"></div>' +
-        '</div>';
+        '<nav class="bz-navmenu" aria-label="导航">' +
+            '<div class="bz-catmenu">' +
+                bzNavLink('home', 'index.html', '最新上架', 'star') +
+                bzNavLink('library', 'library.html', '资源库', 'grid') +
+                bzNavLink('chat', 'chat.html', '聊天室', 'chat') +
+                bzNavLink('profile', 'profile.html', '我的', 'user') +
+            '</div>' +
+            '<div class="bz-mega-wrap">' +
+                '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false">' +
+                    bzIcon('chevron') + '分类浏览' +
+                '</button>' +
+                '<div class="bz-mega" id="bzMega">' +
+                    '<div class="bz-mega-head"><b>按分类浏览</b><span>工具、软件、游戏与 apk 资源都在这里</span></div>' +
+                    '<div class="bz-mega-grid">' +
+                        bzCats.map(function (c) {
+                            var href = base + 'library.html' + (c === '全部' ? '' : '?cat=' + encodeURIComponent(c));
+                            return '<a href="' + href + '">' + c + '</a>';
+                        }).join('') +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+        '</nav>';
 
-    if (!document.getElementById('topLoginStyle')) {
-        var st = document.createElement('style');
-        st.id = 'topLoginStyle';
-        st.textContent = '.top-login{display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.3px;color:#0f1216;background:linear-gradient(120deg,#7a94b0,#7ea09c);text-decoration:none;white-space:nowrap;transition:filter .18s,transform .18s;flex:none}' +
-            '.top-login:hover{filter:brightness(1.08);transform:translateY(-1px)}' +
-            '.top-login:active{transform:translateY(0)}' +
-            '@media (max-width:560px){.top-login{height:31px;padding:0 12px;font-size:12px}}';
-        document.head.appendChild(st);
-    }
+    aside.innerHTML = bzHomeHtml;
 
     // 顶栏登录按钮：已登录就隐藏，退出登录后再显示
     (function bindTopLogin() {
@@ -212,55 +150,7 @@
         });
     })();
 
-    var slider = aside.querySelector('#navSlider');
-    var act = aside.querySelector('.nav-item.active');
-    function placeSlider() {
-        if (!slider || !act) return;
-        slider.style.left = (act.offsetLeft - 5) + 'px';
-        slider.style.width = (act.offsetWidth + 10) + 'px';
-    }
-    placeSlider();
-    window.addEventListener('resize', placeSlider);
-
-    // 资源库下拉菜单：点一下展开，再点收起（带伸缩动画）
-    (function bindNavDropdown() {
-        var trigger = aside.querySelector('.nav-drop-trigger');
-        var drop = aside.querySelector('#navDropdown');
-        if (!trigger || !drop) return;
-        var isOpen = false;
-        function place() {
-            var r = trigger.getBoundingClientRect();
-            var w = Math.max(160, r.width + 28);
-            drop.style.width = w + 'px';
-            var left = Math.min(r.left, window.innerWidth - w - 12);
-            drop.style.left = Math.max(12, left) + 'px';
-            drop.style.top = (r.bottom + 8) + 'px';
-        }
-        function setOpen(v) {
-            isOpen = v;
-            if (v) place();
-            trigger.classList.toggle('open', v);
-            drop.classList.toggle('open', v);
-            trigger.setAttribute('aria-expanded', v ? 'true' : 'false');
-        }
-        trigger.addEventListener('click', function (e) {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-            e.preventDefault();
-            setOpen(!isOpen);
-        });
-        document.addEventListener('click', function (e) {
-            if (!isOpen) return;
-            if (!drop.contains(e.target) && !trigger.contains(e.target)) setOpen(false);
-        }, true);
-        document.addEventListener('keydown', function (e) {
-            if (isOpen && (e.key === 'Escape' || e.key === 'Esc')) setOpen(false);
-        });
-        window.addEventListener('resize', function () { if (isOpen) place(); });
-        window.addEventListener('scroll', function () { if (isOpen) place(); }, true);
-        drop.addEventListener('click', function () { setOpen(false); });
-    })();
-
-    // 首页「分类浏览」面板
+    // 「分类浏览」面板
     (function bindBzMega() {
         var btn = aside.querySelector('#bzMegaBtn');
         var mega = aside.querySelector('#bzMega');

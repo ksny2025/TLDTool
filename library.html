@@ -18,20 +18,26 @@
     <meta property="og:locale" content="zh_CN">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="style.css?v=20261201a">
+    <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
+    <link rel="stylesheet" href="home-bz.css?v=4">
+    <link rel="stylesheet" href="bz-page.css?v=2">
 </head>
-<body data-nav="library" data-has-app data-keep-title>
+<body data-nav="library" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
     <aside class="sidebar" id="siteSidebar"></aside>
 
     <main class="main-content">
-        <div id="download-page" class="page-view active-page">
-            <div class="dl-head">
-                <h2 class="page-title">资源库</h2>
-                <span class="dl-total" id="dlTotal">共 0 个资源</span>
+        <div id="download-page" class="page-view active-page bz-page bz-lib">
+            <div class="bz-wrap">
+            <nav class="bz-crumb" aria-label="面包屑">
+                <a href="index.html">主页</a><span class="sep">/</span><span>资源库</span>
+            </nav>
+            <div class="bz-headcat">
+                <h1>资源库</h1>
+                <span class="bz-sub" id="dlTotal">共 0 个资源</span>
             </div>
-            <div class="card-pane">
+            <div class="bz-panel">
                 <div class="dl-tabs" role="tablist">
                     <button type="button" class="dl-tab active" id="dlTabSite" role="tab" aria-selected="true">网站资源</button>
                     <button type="button" class="dl-tab" id="dlTabMods" role="tab" aria-selected="false">长途旅行模组下载</button>
@@ -187,6 +193,7 @@
                     提示：点「下载」可选择直链、小飞机网盘、夸克 / 123 / 百度网盘等镜像——直链下载速度稳定，网盘不限速；后端掉线时直链会自动切到静态站文件，仍可正常下载。登录后还可以上传自己的资源！
                 </div>
             </div>
+            </div>
         </div>
     </main>
 </div>
@@ -290,7 +297,7 @@
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261201c"></script>
-<script src="script.js?v=20261201f"></script>
+<script src="layout.js?v=20261202a"></script>
+<script src="script.js?v=20261202b"></script>
 </body>
 </html>

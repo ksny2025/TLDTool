@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('site_theme_v3')||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
@@ -18,18 +18,25 @@
     <meta property="og:locale" content="zh_CN">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="style.css?v=20261201a">
+    <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
+    <link rel="stylesheet" href="home-bz.css?v=4">
+    <link rel="stylesheet" href="bz-page.css?v=2">
 </head>
-<body data-keep-title>
+<body data-keep-title class="bz-home">
 <div class="app-container">
     <aside class="sidebar" id="siteSidebar"></aside>
 
     <main class="main-content">
-        <div id="announcement-page" class="page-view active-page">
-            <h2 class="page-title">最新公告</h2>
-            <div class="card-pane">
-                <div class="announcement-list" id="annList"></div>
+        <div id="announcement-page" class="page-view active-page bz-page">
+            <div class="bz-wrap">
+                <nav class="bz-crumb" aria-label="面包屑">
+                    <a href="index.html">主页</a><span class="sep">/</span><span>最新公告</span>
+                </nav>
+                <div class="bz-headcat"><h1>最新公告</h1><span class="bz-sub">站点更新与下载说明</span></div>
+                <div class="card-pane">
+                    <div class="announcement-list" id="annList"></div>
+                </div>
             </div>
         </div>
     </main>
@@ -39,7 +46,7 @@
     <p><strong>BENBAIJIE 资源下载站</strong> 最新公告与站点动态。</p>
 </footer>
 
-<script src="layout.js?v=20261201c"></script>
+<script src="layout.js?v=20261202a"></script>
 <script>
 (function () {
     var host = (location.hostname || '').toLowerCase();
