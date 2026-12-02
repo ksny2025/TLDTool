@@ -1667,6 +1667,21 @@ html[data-theme] .bz-home .detail-link b {
 
 html[data-theme] .bz-home .detail-link small {
     order: 1 !important;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .detail-link.primary b {
+    color: #fff !important;
+}
+
+html[data-theme] .bz-home .detail-link.primary small {
+    color: rgba(255, 255, 255, .92) !important;
+}
+
+html[data-theme] .bz-home .detail-tip {
+    background: var(--bz-soft) !important;
+    color: var(--bz-ink-2) !important;
+    border-left: 2px solid var(--bz-green) !important;
 }
 
 html[data-theme] .bz-home .detail-link.primary {
