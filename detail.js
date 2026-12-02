@@ -194,7 +194,7 @@
         }
 
         var b = document.createElement('a');
-        b.className = a.className;
+        b.className = 'detail-link';
         b.setAttribute('href', multi ? '#' : href);
         b.setAttribute('target', '_blank');
         b.setAttribute('rel', 'noopener noreferrer');
