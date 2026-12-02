@@ -1100,8 +1100,11 @@
     function imgSrc(s) {
         var raw = s.image ? String(s.image) : '';
         if (!raw) return null;
-        if (window.__API_BASE && !/^https?:/i.test(raw)) {
-            return { src: window.__API_BASE + '/' + raw.replace(/^\/+/, ''), fb: raw };
+        if (/^https?:/i.test(raw)) return { src: raw, fb: '' };
+        var rel = raw.replace(/^\/+/, '');
+        // 线上优先读仓库里的静态图（CDN 直出），加载不出来再回退后端隧道
+        if (window.__API_BASE) {
+            return { src: rel, fb: window.__API_BASE + '/' + rel };
         }
         return { src: raw, fb: '' };
     }
@@ -1174,28 +1177,63 @@
         return pinned ? '<span class="hc-pin is-pinned" title="' + T('已置顶') + '">' + PIN_ICON + '</span>' : '';
     }
 
-    function homeCompactHtml(s) {
+    // 首页卡片：参考站的竖版海报 + 角标 + 两行标题
+    function bzFresh(s) {
+        var d = String(s.date || '').slice(0, 10).replace(/[^\d-]/g, '');
+        if (!d) return false;
+        var t = new Date(d.replace(/-/g, '/')).getTime();
+        if (isNaN(t)) return false;
+        return (Date.now() - t) < 1000 * 60 * 60 * 24 * 15;
+    }
+
+    function bzPosterHtml(s, extraCls) {
         var im = imgSrc(s);
-        var catLabel = T(s.category || '其他');
-        var year = String(s.date || '').slice(0, 4);
-        var h = '<div class="software-card home-card-item" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">';
-        h += '<div class="software-img"' + (im ? ' data-img-src="' + esc(im.src) + '"' : '') + '>';
+        var h = '<div class="' + extraCls + '"' + (im ? ' data-img-src="' + esc(im.src) + '"' : '') + '>';
         h += '<span class="hc-fallback">' + esc(String(s.name || '?').charAt(0)) + '</span>';
         if (im) {
-            h += '<img src="' + esc(im.src) + '" alt="' + esc(s.name) + '" loading="lazy"'
+            h += '<img src="' + esc(im.src) + '" alt="' + esc(s.name) + '" loading="lazy" decoding="async"'
                + (im.fb ? ' data-fb="' + esc(im.fb) + '"' : '') + '>';
         }
-        h += '<span class="hc-cat">' + esc(catLabel) + '</span>';
-        if (s.size) h += '<span class="hc-size">' + esc(s.size) + '</span>';
+        return h;
+    }
+
+    function homeCompactHtml(s) {
+        var catLabel = T(s.category || '其他');
+        var year = String(s.date || '').slice(0, 4);
+        var h = '<div class="software-card bz-short" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">';
+        h += bzPosterHtml(s, 'software-img bz-short-img');
+        h += '<span class="bz-badge-cat">' + esc(catLabel) + '</span>';
+        if (bzFresh(s)) h += '<span class="bz-status">NEW</span>';
+        if (s.size) h += '<span class="bz-size">' + esc(s.size) + '</span>';
         h += homePinHtml(s);
         h += '</div>';
-        h += '<div class="hc-body">';
-        h += '<div class="hc-name">' + esc(s.name) + '</div>';
-        h += '<div class="hc-meta">';
-        if (year) h += '<span>' + esc(year) + '</span>';
-        h += '<span class="hc-dl-count" data-soft="' + esc(s.id) + '">' + (downloads[s.id] || 0) + '</span>';
-        h += '<span class="hc-views">' + num(s.views) + '</span>';
-        h += '</div></div></div>';
+        h += '<div class="bz-short-name">' + esc(s.name) + '</div>';
+        h += '<div class="bz-short-sub">';
+        h += '<span class="bz-dl"><i>↓</i><span class="hc-dl-count" data-soft="' + esc(s.id) + '">'
+           + (downloads[s.id] || 0) + '</span></span>';
+        if (year) h += '<span class="bz-year">' + esc(year) + '</span>';
+        h += '</div></div>';
+        return h;
+    }
+
+    // 轮播 / 底部横条用的海报卡
+    function bzTopHtml(s) {
+        var year = String(s.date || '').slice(0, 4);
+        var h = '<article class="bz-top-item" data-id="' + esc(s.id) + '">';
+        h += bzPosterHtml(s, 'bz-top-img');
+        h += '</div>';
+        h += '<div class="bz-top-name">' + esc(s.name) + '</div>';
+        h += '<div class="bz-top-sub">' + esc(year || (s.category || '')) + '</div>';
+        h += '</article>';
+        return h;
+    }
+
+    function bzFooterHtml(s) {
+        var h = '<article class="bz-fn-item" data-id="' + esc(s.id) + '">';
+        h += bzPosterHtml(s, 'bz-fn-img');
+        h += '</div>';
+        h += '<span>' + esc(s.name) + '</span>';
+        h += '</article>';
         return h;
     }
 
@@ -1367,6 +1405,40 @@
         });
     }
 
+    // 首页分页（参考站那种数字分页）
+    var HOME_PAGE_SIZE = 12;
+    var bzPage = 1;
+
+    function renderBzPager(pages) {
+        var box = document.getElementById('bzPager');
+        if (!box) return;
+        if (pages <= 1) {
+            box.innerHTML = '';
+            return;
+        }
+        var nums = [];
+        for (var i = 1; i <= pages; i++) {
+            if (pages > 9 && i > 2 && i < pages - 1 && Math.abs(i - bzPage) > 1) {
+                if (nums[nums.length - 1] !== '…') nums.push('…');
+                continue;
+            }
+            nums.push(i);
+        }
+        var html = '<button type="button" class="bz-pager-nav" data-bzpage="prev"'
+            + (bzPage === 1 ? ' disabled' : '') + '>‹ ' + T('上一页') + '</button>';
+        nums.forEach(function(n) {
+            if (n === '…') {
+                html += '<span class="bz-pager-dots">…</span>';
+                return;
+            }
+            html += '<button type="button" class="bz-pager-btn'
+                + (n === bzPage ? ' is-active' : '') + '" data-bzpage="' + n + '">' + n + '</button>';
+        });
+        html += '<button type="button" class="bz-pager-nav" data-bzpage="next"'
+            + (bzPage === pages ? ' disabled' : '') + '>' + T('下一页') + ' ›</button>';
+        box.innerHTML = html;
+    }
+
     function renderPager(total) {
         if (!libPager) return;
         var pages = Math.max(1, Math.ceil(total / LIB_PAGE_SIZE));
@@ -1423,8 +1495,68 @@
             if (hcPinned.length) {
                 featured = hcPinned.concat(featured.filter(function(s) { return !s.pinned; }));
             }
-            featured = featured.slice(0, 6);
-            homeFeatured.innerHTML = featured.map(function(s) { return homeCompactHtml(s); }).join('');
+            var bzTotal = featured.length;
+            var bzPages = Math.max(1, Math.ceil(bzTotal / HOME_PAGE_SIZE));
+            if (bzPage > bzPages) bzPage = bzPages;
+            if (bzPage < 1) bzPage = 1;
+            var bzStart = (bzPage - 1) * HOME_PAGE_SIZE;
+            homeFeatured.innerHTML = featured.slice(bzStart, bzStart + HOME_PAGE_SIZE)
+                .map(function(s) { return homeCompactHtml(s); }).join('')
+                || '<div class="bz-empty">' + T('暂无资源') + '</div>';
+            renderBzPager(bzPages);
+
+            // 置顶横条
+            var pinBox = document.getElementById('bzPinned');
+            var pinTrack = document.getElementById('bzPinnedTrack');
+            if (pinBox && pinTrack) {
+                var pinList = siteList.filter(function(s) { return !!s.pinned; })
+                    .sort(function(a, b) { return (b.pin_time || 0) - (a.pin_time || 0); })
+                    .slice(0, 10);
+                if (pinList.length) {
+                    pinTrack.innerHTML = pinList.map(function(s) {
+                        return '<span class="bz-fix-item" data-id="' + esc(s.id) + '">' + esc(s.name)
+                            + '<em>' + esc(String(s.date || '').slice(0, 7)) + '</em></span>';
+                    }).join('');
+                    pinBox.hidden = false;
+                } else {
+                    pinBox.hidden = true;
+                }
+            }
+
+            // 两个轮播 + 底部横条
+            var carou1 = document.getElementById('bzCarousel1');
+            if (carou1) {
+                carou1.innerHTML = siteList.slice().sort(function(a, b) {
+                    return String(b.date || '').localeCompare(String(a.date || ''));
+                }).slice(0, 8).map(function(s) { return bzTopHtml(s); }).join('');
+            }
+            var carou2 = document.getElementById('bzCarousel2');
+            if (carou2) {
+                carou2.innerHTML = siteList.slice().sort(function(a, b) {
+                    return num(b.views) - num(a.views);
+                }).slice(0, 8).map(function(s) { return bzTopHtml(s); }).join('');
+            }
+            var footCarou = document.getElementById('bzFooterCarousel');
+            if (footCarou) {
+                footCarou.innerHTML = siteList.slice().sort(function(a, b) {
+                    return String(b.date || '').localeCompare(String(a.date || ''));
+                }).slice(0, 8).map(function(s) { return bzFooterHtml(s); }).join('');
+            }
+
+            var bzLatest = document.getElementById('bzLatestList');
+            if (bzLatest) {
+                bzLatest.innerHTML = siteList.slice().sort(function(a, b) {
+                    return String(b.date || '').localeCompare(String(a.date || ''));
+                }).slice(0, 5).map(function(s, i) { return hotRowHtml(s, i); }).join('');
+            }
+
+            var bzTitle = document.getElementById('bzCatTitle');
+            if (bzTitle) {
+                bzTitle.textContent = homeCatMode === '全部'
+                    ? T('全部资源') : T(homeCatMode);
+            }
+            var bzSub = document.getElementById('bzCatSub');
+            if (bzSub) bzSub.textContent = T('共 ') + bzTotal + T(' 个资源 · 持续更新');
         }
 
         var homeCats = document.getElementById('homeCatList');
@@ -2410,6 +2542,19 @@
     if (grid) grid.addEventListener('click', handleAreaClick);
     if (shareGrid) shareGrid.addEventListener('click', handleAreaClick);
     if (homeFeatured) homeFeatured.addEventListener('click', handleAreaClick);
+
+    // 首页轮播、置顶条、底部横条：点一下直接进详情
+    document.addEventListener('click', function(e) {
+        var item = e.target.closest('.bz-top-item, .bz-fix-item, .bz-fn-item');
+        if (!item) return;
+        var id = item.getAttribute('data-id');
+        for (var i = 0; i < list.length; i++) {
+            if (String(list[i].id) === String(id)) {
+                openDetailOrModal(list[i]);
+                return;
+            }
+        }
+    });
     if (profileGrid) profileGrid.addEventListener('click', handleAreaClick);
 
     // ---- 我的：页面交互 ----
@@ -2596,6 +2741,20 @@
             }
         });
     }
+    var bzLatestListEl = document.getElementById('bzLatestList');
+    if (bzLatestListEl) {
+        bzLatestListEl.addEventListener('click', function(e) {
+            var row = e.target.closest('.hot-row');
+            if (!row) return;
+            var id = row.getAttribute('data-id');
+            for (var i = 0; i < list.length; i++) {
+                if (String(list[i].id) === String(id)) {
+                    openDetailOrModal(list[i]);
+                    return;
+                }
+            }
+        });
+    }
     var hotShuffleEl = document.getElementById('hotShuffle');
     if (hotShuffleEl) {
         hotShuffleEl.addEventListener('click', function() {
@@ -2611,6 +2770,7 @@
             homeCatMode = btn.getAttribute('data-hcat') || '全部';
             var all = homeFeCatsEl.querySelectorAll('.ft-cat');
             for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === btn);
+            bzPage = 1;
             render();
         });
     }
@@ -2622,7 +2782,25 @@
             homeSortMode = btn.getAttribute('data-hsort') || 'new';
             var all = homeFeSortsEl.querySelectorAll('.ft-sort');
             for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === btn);
+            bzPage = 1;
             render();
+        });
+    }
+    var bzPagerEl = document.getElementById('bzPager');
+    if (bzPagerEl) {
+        bzPagerEl.addEventListener('click', function(e) {
+            var btn = e.target.closest('[data-bzpage]');
+            if (!btn || btn.disabled) return;
+            var v = btn.getAttribute('data-bzpage');
+            if (v === 'prev') bzPage -= 1;
+            else if (v === 'next') bzPage += 1;
+            else bzPage = parseInt(v, 10) || 1;
+            render();
+            var head = document.querySelector('.bz-catheader');
+            if (head) {
+                var top = head.getBoundingClientRect().top + window.pageYOffset - 120;
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
         });
     }
     if (viewAllBtn) {
