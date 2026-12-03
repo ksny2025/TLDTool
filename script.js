@@ -2875,20 +2875,23 @@
     // ---- 加载数据 ----
     function load() {
         function applyList(arr) { list = arr || []; render(); }
+
+        // 先用仓库里的静态名单把页面撑起来，接口慢或者隧道卡住也不会白屏
+        fetch('data/software.json').then(function(res) { return res.json(); }).then(function(arr) {
+            if (!list.length) applyList(arr);
+        }).catch(function() {});
+
         var tk = getToken();
-        fetch('/api/software' + (tk ? '?token=' + encodeURIComponent(tk) : '')).then(function(res) { return res.json(); }).then(function(res) {
-            if (res && res.ok) { applyList(res.software); return; }
-            throw new Error('no api');
-        }).catch(function() {
-            fetch('data/software.json').then(function(res) { return res.json(); }).then(function(arr) {
-                applyList(arr);
-            }).catch(function() {
-                // 兜底：仓库根目录的 software.json
-                fetch('software.json').then(function(res) { return res.json(); }).then(function(arr) {
-                    applyList(arr);
-                }).catch(function() {});
-            });
-        });
+        var ac = null;
+        try { ac = window.AbortController ? new AbortController() : null; } catch (e) { ac = null; }
+        if (ac) setTimeout(function() { try { ac.abort(); } catch (e) {} }, 8000);
+        fetch('/api/software' + (tk ? '?token=' + encodeURIComponent(tk) : ''), ac ? { signal: ac.signal } : undefined)
+            .then(function(res) { return res.json(); })
+            .then(function(res) {
+                // 接口返回空数组时不覆盖，免得把已经显示出来的静态名单清掉
+                if (res && res.ok && res.software && res.software.length) applyList(res.software);
+            })
+            .catch(function() {});
     }
 
     fetch('/api/downloads').then(function(res) { return res.json(); }).then(function(res) {
