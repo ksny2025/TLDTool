@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('site_theme_v3')||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=4">
-    <link rel="stylesheet" href="bz-page.css?v=6">
+    <link rel="stylesheet" href="bz-page.css?v=8">
 </head>
 <body data-nav="library" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
@@ -66,6 +66,19 @@
                     </label>
                 </div>
                 <div class="dl-login-hint" id="dlLoginHint">上传资源需要先登录，<button type="button" class="dl-login-link" id="dlLoginLink">点此登录 / 注册</button></div>
+                <div id="dlSections">
+                    <section class="dl-sec">
+                        <div class="dl-sec-head"><h2>最新上架</h2><span>按发布时间排</span></div>
+                        <div class="download-grid" id="dlLatestGrid"></div>
+                    </section>
+                    <section class="dl-sec">
+                        <div class="dl-sec-head"><h2>热门资源</h2><span>看的人最多</span></div>
+                        <div class="download-grid" id="dlHotGrid"></div>
+                    </section>
+                    <div class="dl-sec-head dl-sec-head-all">
+                        <h2>全部资源</h2><span id="dlAllCount">共 0 个</span>
+                    </div>
+                </div>
                 <div class="tld-chips dl-cat-chips" id="dlChips"></div>
                 <div class="download-grid" id="downloadGrid"></div>
                 <div class="dl-empty" id="dlEmpty" style="display:none;">
@@ -298,6 +311,6 @@
 
 <script src="detail-manifest.js"></script>
 <script src="layout.js?v=20261202a"></script>
-<script src="script.js?v=20261202b"></script>
+<script src="script.js?v=20261203a"></script>
 </body>
 </html>

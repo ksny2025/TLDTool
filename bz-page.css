@@ -281,6 +281,40 @@ html[data-theme="dark"] .bz-lib .dl-search-clear {
     cursor: pointer;
 }
 
+/* 列表页三段式分区 */
+.bz-lib .dl-sec {
+    margin: 0 0 18px;
+}
+
+.bz-lib .dl-sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 0 0 10px;
+}
+
+.bz-lib .dl-sec-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--bz-ink);
+}
+
+.bz-lib .dl-sec-head span {
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+}
+
+.bz-lib .dl-sec-head-all {
+    margin-top: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bz-line);
+}
+
+.bz-lib .dl-sec .download-grid {
+    margin-bottom: 0;
+}
+
 /* 分类 chips */
 .bz-lib .dl-cat-chips,
 .bz-lib .tld-chips {
@@ -833,35 +867,88 @@ html[data-theme="dark"] .bz-lib .dl-search-clear {
     color: var(--bz-ink-2);
 }
 
-/* 参数表 */
-.bz-dspecs {
-    margin-top: 15px;
+/* 参数表 + 评分 */
+.bz-dmeta {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 26px;
+    grid-template-columns: minmax(0, 1fr) 158px;
+    gap: 18px;
+    align-items: start;
+    margin-top: 14px;
 }
 
-.bz-dspecs .row {
+.bz-dlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+}
+
+.bz-dlist li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
-    padding: 7px 0;
+    padding: 6px 0;
     border-bottom: 1px dashed var(--bz-line);
     font-size: 12.5px;
 }
 
-.bz-dspecs .k {
+.bz-dlist li span {
     color: var(--bz-ink-3);
     flex: none;
 }
 
-.bz-dspecs .v {
+.bz-dlist li b {
     color: var(--bz-ink);
     font-weight: 600;
     text-align: right;
-    overflow: hidden;
     word-break: break-word;
+}
+
+.bz-rate {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--bz-soft);
+}
+
+.bz-rate-num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--bz-ink-3);
+}
+
+.bz-rate-body {
+    min-width: 0;
+}
+
+.bz-rate-stars {
+    display: flex;
+    gap: 3px;
+}
+
+.bz-rate-stars i {
+    width: 11px;
+    height: 11px;
+    background: currentColor;
+    color: rgba(0, 0, 0, .16);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+html[data-theme="dark"] .bz-rate-stars i {
+    color: rgba(255, 255, 255, .18);
+}
+
+.bz-rate-note {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--bz-ink-3);
+    white-space: nowrap;
 }
 
 /* 统计条 */
@@ -974,6 +1061,498 @@ html[data-theme="dark"] .bz-lib .dl-search-clear {
     color: var(--bz-ink-2);
     white-space: pre-wrap;
     word-break: break-word;
+}
+
+/* 发行信息条 */
+.bz-basic-wrap {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bz-line);
+}
+
+.bz-basic-title {
+    margin-bottom: 9px;
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+    letter-spacing: .5px;
+}
+
+.bz-basic {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.bz-basic-item {
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--bz-soft);
+}
+
+.bz-basic-item span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--bz-ink-3);
+}
+
+.bz-basic-item b {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--bz-ink);
+}
+
+/* 截图 */
+.bz-shots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.bz-shot {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bz-soft);
+}
+
+.bz-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .3s;
+}
+
+.bz-shot:hover img {
+    transform: scale(1.04);
+}
+
+.bz-shots.is-single {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.bz-shots.is-single .bz-shot {
+    width: 176px;
+    max-width: 42%;
+    aspect-ratio: 174 / 246;
+}
+
+.bz-shots.is-single .bz-shots-note {
+    flex: 1 1 200px;
+    padding-bottom: 2px;
+}
+
+.bz-shots-note {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+}
+
+.bz-shots-empty {
+    padding: 28px 16px;
+    border: 1px dashed var(--bz-line);
+    border-radius: 9px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--bz-ink-3);
+}
+
+/* 视频 */
+.bz-video-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    height: 180px;
+    border-radius: 10px;
+    background: var(--bz-soft);
+    color: var(--bz-ink-3);
+    font-size: 13px;
+}
+
+.bz-video-play {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .07);
+}
+
+html[data-theme="dark"] .bz-video-play {
+    background: rgba(255, 255, 255, .1);
+}
+
+.bz-video-play::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    border-left: 12px solid var(--bz-ink-3);
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+}
+
+/* 安装说明折叠 */
+.bz-spoiler {
+    padding: 0 14px;
+    border-radius: 9px;
+    background: var(--bz-soft);
+}
+
+.bz-spoiler summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bz-ink);
+}
+
+.bz-spoiler summary::-webkit-details-marker {
+    display: none;
+}
+
+.bz-spoiler summary::after {
+    content: "＋";
+    color: var(--bz-ink-3);
+    font-weight: 400;
+}
+
+.bz-spoiler[open] summary::after {
+    content: "－";
+}
+
+.bz-spoiler[open] summary {
+    padding-bottom: 8px;
+}
+
+.bz-steps {
+    margin: 0 0 13px;
+    padding-left: 17px;
+    font-size: 12.5px;
+    line-height: 1.95;
+    color: var(--bz-ink-2);
+}
+
+.bz-steps li {
+    margin-bottom: 2px;
+}
+
+/* 注意事项 */
+.bz-notice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--bz-soft);
+    border-left: 3px solid var(--bz-green);
+}
+
+.bz-notice-head {
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--bz-ink);
+}
+
+.bz-notice p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--bz-ink-2);
+}
+
+/* 其他分发 */
+.bz-tracker {
+    display: grid;
+    gap: 8px;
+}
+
+.bz-tracker-note {
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+}
+
+.bz-tracker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--bz-line);
+    border-radius: 9px;
+    text-decoration: none;
+    transition: border-color .15s, background .15s;
+}
+
+.bz-tracker-item:hover {
+    border-color: var(--bz-green);
+    background: var(--bz-soft);
+}
+
+.bz-tracker-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bz-ink);
+}
+
+.bz-tracker-sub {
+    flex: 1;
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+}
+
+.bz-tracker-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bz-soft);
+    font-size: 11px;
+    color: var(--bz-ink-2);
+}
+
+/* 标签 */
+.bz-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bz-tags a {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bz-soft);
+    font-size: 12px;
+    color: var(--bz-ink-2);
+    text-decoration: none;
+    transition: color .15s, background .15s;
+}
+
+.bz-tags a:hover {
+    background: rgba(99, 184, 20, .12);
+    color: var(--bz-green);
+}
+
+/* 帮助入口 */
+.bz-faq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.bz-faq a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: var(--bz-card);
+    box-shadow: var(--bz-shadow);
+    text-decoration: none;
+}
+
+.bz-faq span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bz-ink);
+}
+
+.bz-faq em {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--bz-green);
+}
+
+/* 通关时长 */
+.bz-ttb {
+    display: grid;
+    gap: 9px;
+}
+
+.bz-ttb-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--bz-ink-2);
+}
+
+.bz-ttb-row i {
+    display: block;
+    min-width: 3px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bz-green);
+    opacity: .85;
+}
+
+.bz-ttb.is-empty .bz-ttb-row i {
+    background: var(--bz-line);
+}
+
+.bz-ttb-row b {
+    text-align: right;
+    font-weight: 600;
+    color: var(--bz-ink);
+}
+
+.bz-ttb-src {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--bz-ink-3);
+}
+
+/* 系统要求 */
+.bz-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.bz-sysreq {
+    position: relative;
+}
+
+.bz-sysreq-tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--bz-soft);
+}
+
+.bz-sysreq-tabs label {
+    padding: 6px 15px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--bz-ink-3);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.bz-sysreq input[id^="sysreq-min-"]:checked ~ .bz-sysreq-tabs label[for^="sysreq-min-"],
+.bz-sysreq input[id^="sysreq-rec-"]:checked ~ .bz-sysreq-tabs label[for^="sysreq-rec-"] {
+    background: var(--bz-card);
+    color: var(--bz-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.bz-sysreq-set {
+    display: none;
+    padding: 4px 0;
+}
+
+.bz-sysreq input[id^="sysreq-min-"]:checked ~ .bz-sysreq-set.is-min,
+.bz-sysreq input[id^="sysreq-rec-"]:checked ~ .bz-sysreq-set.is-rec {
+    display: block;
+}
+
+.bz-spec {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--bz-line);
+    font-size: 12.5px;
+}
+
+.bz-spec span {
+    flex: none;
+    color: var(--bz-ink-3);
+}
+
+.bz-spec b {
+    font-weight: 600;
+    color: var(--bz-ink);
+    text-align: right;
+}
+
+.bz-sysreq-empty {
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--bz-soft);
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--bz-ink-3);
+}
+
+/* 重要更新 */
+.bz-upd-track {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.bz-upd-item {
+    display: block;
+    text-decoration: none;
+}
+
+.bz-upd-art {
+    display: block;
+    aspect-ratio: 174 / 246;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bz-soft);
+}
+
+.bz-upd-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .3s;
+}
+
+.bz-upd-item:hover .bz-upd-art img {
+    transform: scale(1.04);
+}
+
+.bz-upd-ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 22px;
+    color: var(--bz-ink-3);
+}
+
+.bz-upd-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--bz-ink);
+}
+
+.bz-upd-meta {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: var(--bz-ink-3);
+}
+
+.bz-upd-empty {
+    padding: 16px;
+    font-size: 12.5px;
+    color: var(--bz-ink-3);
 }
 
 /* 下载按钮组 */
@@ -1819,6 +2398,18 @@ html[data-theme] .bz-home .download-grid .tld-mod .tld-cat {
     .bz-dtitle {
         font-size: 21px;
     }
+
+    .bz-dmeta {
+        grid-template-columns: 1fr;
+    }
+
+    .bz-shots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bz-upd-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 760px) {
@@ -1849,6 +2440,35 @@ html[data-theme] .bz-home .download-grid .tld-mod .tld-cat {
         grid-template-columns: 1fr;
     }
 
+    .bz-dlist,
+    .bz-basic,
+    .bz-faq {
+        grid-template-columns: 1fr;
+    }
+
+    .bz-upd-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .bz-video-empty {
+        height: 140px;
+    }
+
+    .bz-tracker-item {
+        flex-wrap: wrap;
+        gap: 5px 10px;
+        padding: 10px 12px;
+    }
+
+    .bz-tracker-sub {
+        flex: 1 1 100%;
+    }
+
+    .bz-rate {
+        max-width: 220px;
+    }
+
     .bz-dstats {
         gap: 14px;
         flex-wrap: wrap;
@@ -1865,5 +2485,692 @@ html[data-theme] .bz-home .download-grid .tld-mod .tld-cat {
 
     .bz-dsec {
         padding: 15px 14px 16px;
+    }
+}
+
+/* ================================================================
+   聊天室与论坛
+   ================================================================ */
+html[data-theme] .bz-home #authPane {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 26px 26px 22px;
+}
+
+html[data-theme] .bz-home .auth-form {
+    display: flex !important;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 16px;
+}
+
+html[data-theme] .bz-home .auth-form input,
+html[data-theme] .bz-home .chat-input-row input,
+html[data-theme] .bz-home .forum-toolbar input,
+html[data-theme] .bz-home .forum-compose input,
+html[data-theme] .bz-home .forum-compose textarea {
+    background: var(--bz-soft) !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    color: var(--bz-ink) !important;
+    font-family: inherit !important;
+}
+
+html[data-theme] .bz-home .auth-form input {
+    height: 42px;
+    padding: 0 13px;
+    font-size: 13.5px;
+}
+
+html[data-theme] .bz-home .auth-form input:focus,
+html[data-theme] .bz-home .chat-input-row input:focus,
+html[data-theme] .bz-home .forum-toolbar input:focus,
+html[data-theme] .bz-home .forum-compose input:focus,
+html[data-theme] .bz-home .forum-compose textarea:focus {
+    background: var(--bz-card) !important;
+    border-color: var(--bz-green) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .bz-home .auth-submit {
+    height: 42px;
+    border: 0 !important;
+    border-radius: 8px !important;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    box-shadow: none !important;
+}
+
+html[data-theme] .bz-home .auth-links {
+    text-align: center;
+    font-size: 12.5px;
+}
+
+html[data-theme] .bz-home .auth-link {
+    color: var(--bz-ink-3) !important;
+    background: none !important;
+    border: 0 !important;
+}
+
+html[data-theme] .bz-home .auth-link:hover {
+    color: var(--bz-green) !important;
+}
+
+html[data-theme] .bz-home .code-row {
+    display: flex;
+    gap: 8px;
+}
+
+html[data-theme] .bz-home .code-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+html[data-theme] .bz-home .code-btn {
+    flex: none;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 8px !important;
+    border: 1px solid var(--bz-line) !important;
+    background: var(--bz-card) !important;
+    color: var(--bz-ink-2) !important;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+html[data-theme] .bz-home .auth-error {
+    margin-top: 10px;
+    border-radius: 7px !important;
+    font-size: 12.5px;
+}
+
+/* 聊天面板 */
+html[data-theme] .bz-home .chat-pane {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+html[data-theme] .bz-home .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--bz-line);
+}
+
+html[data-theme] .bz-home .chat-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .chat-title span {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .chat-logout {
+    height: 30px;
+    padding: 0 13px;
+    border: 1px solid var(--bz-line) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--bz-ink-2) !important;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+
+html[data-theme] .bz-home .chat-logout:hover {
+    border-color: var(--bz-green) !important;
+    color: var(--bz-green) !important;
+}
+
+html[data-theme] .bz-home .chat-subtabs {
+    display: flex;
+    gap: 22px;
+    margin: 0 20px;
+    padding: 8px 0 0;
+}
+
+html[data-theme] .bz-home #chatView,
+html[data-theme] .bz-home #forumView {
+    padding: 14px 20px 20px;
+}
+
+html[data-theme] .bz-home .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 440px;
+    padding: 16px;
+    border-radius: 10px !important;
+    overflow-y: auto;
+    background: var(--bz-soft) !important;
+}
+
+@media (max-width: 760px) {
+    html[data-theme] .bz-home .chat-messages {
+        height: 60vh;
+        padding: 12px;
+    }
+}
+
+html[data-theme] .bz-home .chat-msg {
+    max-width: 76%;
+    align-self: flex-start;
+}
+
+html[data-theme] .bz-home .chat-msg.mine {
+    align-self: flex-end;
+}
+
+html[data-theme] .bz-home .chat-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .chat-msg.mine .chat-msg-meta {
+    justify-content: flex-end;
+}
+
+html[data-theme] .bz-home .chat-msg-name {
+    font-weight: 600;
+    color: var(--bz-ink-2) !important;
+}
+
+html[data-theme] .bz-home .chat-msg-bubble {
+    display: inline-block;
+    max-width: 100%;
+    padding: 9px 13px;
+    border-radius: 4px 12px 12px 12px !important;
+    background: var(--bz-card) !important;
+    color: var(--bz-ink) !important;
+    font-size: 13px;
+    line-height: 1.65;
+    text-align: left;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+
+html[data-theme] .bz-home .chat-msg.mine .chat-msg-bubble {
+    border-radius: 12px 4px 12px 12px !important;
+    background: var(--bz-green) !important;
+    color: #fff !important;
+}
+
+html[data-theme] .bz-home .chat-empty {
+    margin: auto;
+    font-size: 12.5px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .chat-input-row {
+    display: flex;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+html[data-theme] .bz-home .chat-input-row input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px !important;
+    font-size: 13px;
+}
+
+html[data-theme] .bz-home .chat-send {
+    flex: none;
+    height: 40px;
+    padding: 0 22px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+/* 论坛 */
+html[data-theme] .bz-home .forum-toolbar {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 13px;
+}
+
+html[data-theme] .bz-home .forum-toolbar input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 999px !important;
+    font-size: 13px;
+}
+
+html[data-theme] .bz-home .forum-toolbar .f-btn {
+    flex: none;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+}
+
+html[data-theme] .bz-home .forum-compose {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 13px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--bz-soft);
+}
+
+html[data-theme] .bz-home .forum-compose input,
+html[data-theme] .bz-home .forum-compose textarea {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+html[data-theme] .bz-home .compose-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+html[data-theme] .bz-home .post-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    padding: 12px 15px;
+    border: 1px solid var(--bz-line) !important;
+    border-radius: 9px !important;
+    background: var(--bz-card) !important;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+
+html[data-theme] .bz-home .post-row:hover {
+    border-color: var(--bz-green) !important;
+    background: var(--bz-soft) !important;
+}
+
+html[data-theme] .bz-home .post-row-icon {
+    flex: none;
+    font-size: 14px;
+    opacity: .55;
+}
+
+html[data-theme] .bz-home .post-row-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--bz-ink) !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html[data-theme] .bz-home .post-row-counts {
+    flex: none;
+    font-size: 11.5px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .post-row-tags {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    order: 3;
+}
+
+html[data-theme] .bz-home .post-row-meta {
+    flex: 1 1 100%;
+    order: 4;
+    font-size: 11px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .tag-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bz-soft) !important;
+    color: var(--bz-ink-2) !important;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+html[data-theme] .bz-home .post-row:hover .tag-chip {
+    background: var(--bz-card) !important;
+}
+
+html[data-theme] .bz-home .forum-empty {
+    padding: 40px 0;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .post {
+    padding: 2px;
+}
+
+html[data-theme] .bz-home .post-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .post-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .post-title {
+    margin-bottom: 10px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .post-content {
+    font-size: 13.5px;
+    line-height: 1.95;
+    color: var(--bz-ink-2) !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+html[data-theme] .bz-home .post-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0;
+    padding: 11px 0;
+    border-top: 1px solid var(--bz-line);
+    border-bottom: 1px solid var(--bz-line);
+    font-size: 12px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .reply {
+    margin-top: 8px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--bz-soft);
+}
+
+html[data-theme] .bz-home .reply-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .reply-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .reply-content {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--bz-ink-2) !important;
+}
+
+html[data-theme] .bz-home .reply-form {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+html[data-theme] .bz-home .reply-form input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 15px;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: var(--bz-soft) !important;
+    color: var(--bz-ink) !important;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+html[data-theme] .bz-home .reply-form .f-btn {
+    flex: none;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+}
+
+/* ================================================================
+   我的（个人中心）
+   ================================================================ */
+html[data-theme] .bz-home #profileCard {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+html[data-theme] .bz-home .profile-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 24px 18px;
+}
+
+html[data-theme] .bz-home .profile-avatar .avatar-lg {
+    width: 66px;
+    height: 66px;
+    border-radius: 16px;
+    font-size: 25px;
+}
+
+html[data-theme] .bz-home .profile-id {
+    min-width: 0;
+    flex: 1;
+}
+
+html[data-theme] .bz-home .profile-name {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--bz-ink) !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html[data-theme] .bz-home .profile-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .profile-actions {
+    display: flex;
+    gap: 8px;
+    flex: none;
+}
+
+html[data-theme] .bz-home .profile-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    padding: 0 !important;
+    background: var(--bz-line) !important;
+    border-top: 1px solid var(--bz-line);
+    border-radius: 0 !important;
+}
+
+html[data-theme] .bz-home .profile-stat {
+    padding: 14px 10px;
+    text-align: center;
+    background: var(--bz-card);
+    border: 0 !important;
+}
+
+html[data-theme] .bz-home .profile-stat b {
+    display: block;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .profile-stat span {
+    font-size: 11.5px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .profile-guest {
+    padding: 46px 20px 40px;
+    text-align: center;
+}
+
+html[data-theme] .bz-home .profile-guest-icon {
+    font-size: 30px;
+    opacity: .35;
+}
+
+html[data-theme] .bz-home .profile-guest-title {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .profile-guest-sub {
+    margin: 7px 0 17px;
+    font-size: 12.5px;
+    color: var(--bz-ink-3) !important;
+}
+
+html[data-theme] .bz-home .profile-empty {
+    padding: 40px 10px;
+    text-align: center;
+}
+
+/* 账号管理 */
+html[data-theme] .bz-home #profileManagePane {
+    padding: 20px 24px 22px !important;
+}
+
+html[data-theme] .bz-home .pm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+html[data-theme] .bz-home .pm-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .pm-close {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bz-soft);
+    color: var(--bz-ink-3);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+html[data-theme] .bz-home .pm-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+html[data-theme] .bz-home .pm-avatar-row .avatar-lg {
+    width: 62px;
+    height: 62px;
+    border-radius: 15px;
+    font-size: 24px;
+}
+
+html[data-theme] .bz-home .avatar-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--bz-line);
+    background: var(--bz-card);
+    color: var(--bz-ink-2);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+html[data-theme] .bz-home .pm-sub {
+    margin: 18px 0 0;
+    padding-top: 15px;
+    border-top: 1px solid var(--bz-line);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .change-pwd-form {
+    margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+    html[data-theme] .bz-home .profile-head {
+        flex-wrap: wrap;
+        padding: 18px 16px 14px;
+    }
+
+    html[data-theme] .bz-home .profile-actions {
+        width: 100%;
+    }
+
+    html[data-theme] .bz-home .profile-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html[data-theme] .bz-home .chat-header {
+        padding: 13px 14px;
+    }
+
+    html[data-theme] .bz-home .chat-title span {
+        display: none;
+    }
+
+    html[data-theme] .bz-home .chat-subtabs {
+        margin: 0 14px;
+    }
+
+    html[data-theme] .bz-home #chatView,
+    html[data-theme] .bz-home #forumView {
+        padding: 12px 14px 16px;
+    }
+
+    html[data-theme] .bz-home .chat-msg {
+        max-width: 88%;
     }
 }

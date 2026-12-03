@@ -967,6 +967,10 @@
     var emptyBox = document.getElementById('dlEmpty');
     var emptyReset = document.getElementById('dlEmptyReset');
     var totalLabel = document.getElementById('dlTotal');
+    var dlSections = document.getElementById('dlSections');
+    var dlLatestGrid = document.getElementById('dlLatestGrid');
+    var dlHotGrid = document.getElementById('dlHotGrid');
+    var dlAllCount = document.getElementById('dlAllCount');
     var statResources = document.getElementById('statResources');
     var viewAllBtn = document.getElementById('viewAllBtn');
 
@@ -1461,6 +1465,29 @@
         libPager.innerHTML = html;
     }
 
+    // 列表页三段式：最新上架 / 热门资源 / 全部资源
+    function renderSections(siteList, shownCount) {
+        if (!dlSections) return;
+        var plain = !query && activeCat === '全部';
+        dlSections.style.display = plain ? '' : 'none';
+        if (dlAllCount) dlAllCount.textContent = T('共 ') + shownCount + T(' 个');
+        if (!plain) return;
+        var latest = siteList.slice().sort(function(a, b) {
+            return String(b.date || '').localeCompare(String(a.date || ''));
+        }).slice(0, 4);
+        var hot = siteList.slice().sort(function(a, b) {
+            return (heat(b) - heat(a)) || (num(b.views) - num(a.views));
+        }).slice(0, 4);
+        if (dlLatestGrid) {
+            dlLatestGrid.innerHTML = latest.map(function(s) { return cardHtml(s, true, false); }).join('');
+            if (window.__bindCardFx) window.__bindCardFx(dlLatestGrid);
+        }
+        if (dlHotGrid) {
+            dlHotGrid.innerHTML = hot.map(function(s) { return cardHtml(s, true, false); }).join('');
+            if (window.__bindCardFx) window.__bindCardFx(dlHotGrid);
+        }
+    }
+
     function render() {
         renderChips();
         var siteList = siteItems();
@@ -1480,6 +1507,7 @@
             grid.innerHTML = pageList.map(function(s) { return cardHtml(s, true, !!hotIds[s.id]); }).join('');
             ensurePager();
             renderPager(filtered.length);
+            renderSections(siteList, filtered.length);
         }
         if (homeFeatured) {
             var featured = siteList.filter(function(s) {
@@ -2542,6 +2570,8 @@
         openDetailOrModal(item);
     }
     if (grid) grid.addEventListener('click', handleAreaClick);
+    if (dlLatestGrid) dlLatestGrid.addEventListener('click', handleAreaClick);
+    if (dlHotGrid) dlHotGrid.addEventListener('click', handleAreaClick);
     if (shareGrid) shareGrid.addEventListener('click', handleAreaClick);
     if (homeFeatured) homeFeatured.addEventListener('click', handleAreaClick);
 
