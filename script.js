@@ -5,7 +5,11 @@
 (function () {
     var host = (location.hostname || '').toLowerCase();
     var remote = (host === 'znine.fun' || host === 'www.znine.fun' || host === 'ksny2025.github.io');
-    window.__API_BASE = remote ? 'https://api.znine.fun:54037' : '';
+    var PRIMARY = 'https://api.znine.fun:54037';
+    // 54037 是非标准端口，部分移动网络会直接掐断，备用走另一条隧道（只有 AAAA，靠手机 IPv6）
+    var BACKUP = 'https://v6.znine.fun:18081';
+    window.__API_BASE = remote ? PRIMARY : '';
+    window.__API_BACKUP = remote ? BACKUP : '';
     if (!window.__API_BASE) return;
     window.__apiUrl = function (u) {
         if (typeof u !== 'string' || !u) return u;
@@ -16,7 +20,15 @@
     if (!origFetch) return;
     window.fetch = function (input, init) {
         if (typeof input === 'string') input = window.__apiUrl(input);
-        return origFetch.call(this, input, init);
+        if (typeof input !== 'string' || input.indexOf(PRIMARY) !== 0) return origFetch.call(this, input, init);
+        var backupUrl = BACKUP + input.slice(PRIMARY.length);
+        return origFetch.call(this, input, init).then(function (r) {
+            // 网关级别的失败才换备用入口，业务错误（401/403/404）原样返回
+            if (r && (r.status === 502 || r.status === 503 || r.status === 504)) return origFetch(backupUrl, init);
+            return r;
+        }).catch(function () {
+            return origFetch(backupUrl, init);
+        });
     };
     // 后端图片加载失败时回退到 GitHub 静态图（捕获阶段委托，动态渲染的卡片也生效）
     document.addEventListener('error', function (e) {
