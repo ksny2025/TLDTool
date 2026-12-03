@@ -3189,7 +3189,7 @@ html[data-theme] .bz-home .change-pwd-form {
    资源库竖排卡片 → 两列横卡（参照 mfyx 那套版式）
    ================================================================ */
 html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)) !important;
     gap: 14px !important;
 }
 
@@ -3295,23 +3295,24 @@ html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
 /* 窄屏下横卡改单列，封面收窄 */
 @media (max-width: 1180px) {
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
     }
 }
 
 @media (max-width: 900px) {
+    /* 平板改成两列，别整成一条 600 多像素的大横卡 */
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
     }
 
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
-        flex: 0 0 140px !important;
-        width: 140px !important;
-        min-height: 140px;
+        flex: 0 0 116px !important;
+        width: 116px !important;
+        min-height: 148px;
     }
 
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-card {
-        min-height: 140px;
+        min-height: 148px;
     }
 }
 
