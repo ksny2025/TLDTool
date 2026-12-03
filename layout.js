@@ -90,21 +90,22 @@
                 bzNavLink('profile', 'profile.html', '我的', 'user') +
             '</div>' +
             '<div class="bz-mega-wrap">' +
-                '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false">' +
+                '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false" aria-controls="bzMega">' +
                     bzIcon('chevron') + '分类浏览' +
                 '</button>' +
-                '<div class="bz-mega" id="bzMega">' +
-                    '<div class="bz-mega-head"><b>按分类浏览</b><span>工具、软件、游戏与 apk 资源都在这里</span></div>' +
-                    '<div class="bz-mega-grid">' +
-                        bzCats.map(function (c) {
-                            var href = base + 'library.html' + (c === '全部' ? '' : '?cat=' + encodeURIComponent(c));
-                            return '<a href="' + href + '">' + c + '</a>';
-                        }).join('') +
-                    '</div>' +
-                '</div>' +
             '</div>' +
             '<a class="bz-nav-cta" href="' + base + 'library.html#upload">' + bzIcon('upload') + '上传资源</a>' +
-        '</nav>';
+        '</nav>' +
+        /* 面板放在导航外面：导航在手机上要横向滚动，放里面会被滚动容器裁掉 */
+        '<div class="bz-mega" id="bzMega">' +
+            '<div class="bz-mega-head"><b>按分类浏览</b><span>工具、软件、游戏与 apk 资源都在这里</span></div>' +
+            '<div class="bz-mega-grid">' +
+                bzCats.map(function (c) {
+                    var href = base + 'library.html' + (c === '全部' ? '' : '?cat=' + encodeURIComponent(c));
+                    return '<a href="' + href + '">' + c + '</a>';
+                }).join('') +
+            '</div>' +
+        '</div>';
 
     aside.innerHTML = bzHomeHtml;
 

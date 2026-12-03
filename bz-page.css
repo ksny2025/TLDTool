@@ -4015,3 +4015,258 @@ html[data-theme] .bz-home .sys-empty {
         grid-template-columns: 1fr;
     }
 }
+
+/* ================================================================
+   手机端内页适配（≤700px）
+   资源库工具栏、卡片、聊天、我的、详情页统一收紧
+   ================================================================ */
+@media (max-width: 700px) {
+    html[data-theme] .bz-home .bz-crumb {
+        gap: 5px;
+        padding: 12px 2px 8px;
+        font-size: 11.5px;
+    }
+
+    html[data-theme] .bz-home .bz-headcat {
+        flex-wrap: wrap;
+        gap: 3px 10px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-headcat h1 {
+        font-size: 20px;
+    }
+
+    html[data-theme] .bz-home .bz-headcat .bz-sub {
+        padding-bottom: 2px;
+        font-size: 11.5px;
+    }
+
+    html[data-theme] .bz-home .bz-panel {
+        padding: 14px 12px 16px;
+        border-radius: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-panel-title {
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+
+    /* 资源库：搜索独占一行，排序与上传各占一半 */
+    html[data-theme] .bz-home .bz-lib .dl-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 11px;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-search {
+        grid-column: 1 / -1;
+        flex: none;
+        width: 100%;
+        max-width: none;
+        height: 40px;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-sort {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-upload-btn {
+        width: 100%;
+        padding: 0 8px;
+        height: 38px;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-login-hint {
+        padding: 7px 10px;
+        font-size: 11.5px;
+        line-height: 1.65;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-sec-head h2 {
+        font-size: 14px;
+    }
+
+    html[data-theme] .bz-home .bz-lib .dl-sec-head span {
+        font-size: 11px;
+    }
+
+    /* 我的：统计数据与下载格 */
+    html[data-theme] .bz-home .bz-profile-side .profile-stats {
+        gap: 0;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-stat b {
+        font-size: 18px;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-stat span {
+        font-size: 11px;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-actions .f-btn {
+        height: 34px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    /* 聊天：输入行在窄屏下按钮不被挤掉 */
+    html[data-theme] .bz-home .chat-input-row {
+        gap: 8px;
+        padding: 8px 0 2px;
+    }
+
+    html[data-theme] .bz-home .chat-input-row input,
+    html[data-theme] .bz-home .chat-input-row textarea {
+        min-width: 0;
+        font-size: 13px;
+    }
+
+    html[data-theme] .bz-home .chat-send {
+        flex: none;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+
+    html[data-theme] .bz-home .chat-header {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    html[data-theme] .bz-home .chat-title {
+        font-size: 14px;
+    }
+
+    html[data-theme] .bz-home .chat-title span {
+        font-size: 11px;
+    }
+
+    /* 登录卡片 */
+    html[data-theme] .bz-home .auth-perks b {
+        width: 70px;
+        font-size: 12px;
+    }
+
+    html[data-theme] .bz-home .auth-perks span {
+        font-size: 11.5px;
+    }
+
+    /* 详情页 */
+    html[data-theme] .bz-home .bz-dtop {
+        gap: 14px;
+        padding: 14px 12px 16px;
+        border-radius: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-dcover {
+        max-width: 240px;
+    }
+
+    html[data-theme] .bz-home .bz-dtitle {
+        font-size: 19px;
+        line-height: 1.4;
+    }
+
+    html[data-theme] .bz-home .bz-dver {
+        font-size: 11.5px;
+    }
+
+    /* 发行信息改回两列，六行太长占屏 */
+    html[data-theme] .bz-home .bz-dlist {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 14px;
+    }
+
+    html[data-theme] .bz-home .bz-dlist li {
+        padding: 7px 0;
+        font-size: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-dstats {
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        margin-top: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-dactions {
+        flex-wrap: nowrap;
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    html[data-theme] .bz-home .bz-dactions .detail-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 40px;
+        padding: 0 8px;
+        font-size: 12.5px;
+    }
+
+    html[data-theme] .bz-home .bz-rel-item {
+        flex: 0 0 152px;
+    }
+}
+
+@media (max-width: 560px) {
+    /* 资源库卡片：图片在上、信息在下，别再左图右文挤成一长条 */
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
+        display: block !important;
+        min-height: 0;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+        flex: none !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        aspect-ratio: 16 / 10 !important;
+        border-radius: 0 !important;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-info {
+        padding: 11px 12px 12px !important;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-name {
+        margin-top: 5px !important;
+        font-size: 14.5px !important;
+        -webkit-line-clamp: 2 !important;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-desc {
+        margin-top: 4px !important;
+        -webkit-line-clamp: 2;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-meta {
+        display: block !important;
+        padding-top: 8px;
+        font-size: 11px;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
+        margin-top: 8px !important;
+        align-items: center;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .download-btn {
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    /* 我的：状态面板标题与徽标 */
+    html[data-theme] .bz-home .sys-head {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    html[data-theme] .bz-home .sys-title {
+        font-size: 14px;
+    }
+}
