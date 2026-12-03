@@ -3196,7 +3196,8 @@ html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
 html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
     display: flex !important;
     align-items: stretch;
-    min-height: 158px;
+    height: 200px;
+    min-height: 0;
     background: var(--bz-card) !important;
     border: 1px solid var(--bz-line) !important;
     border-radius: 12px !important;
@@ -3212,13 +3213,26 @@ html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover {
 }
 
 html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
-    flex: 0 0 124px !important;
-    width: 124px !important;
-    min-height: 158px;
+    position: relative;
+    flex: 0 0 138px !important;
+    width: 138px !important;
+    min-height: 0;
     aspect-ratio: auto !important;
     height: auto !important;
     border-radius: 0 !important;
+    overflow: hidden;
     background: var(--bz-soft) !important;
+}
+
+/* 封面统一裁切填满左栏，不然方图/竖图混在一起，卡片大小参差 */
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    object-fit: cover !important;
 }
 
 html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover .software-img {
@@ -3312,7 +3326,8 @@ html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
     }
 
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-card {
-        min-height: 148px;
+        height: 158px;
+        min-height: 0;
     }
 }
 
@@ -4229,6 +4244,7 @@ html[data-theme] .bz-home .sys-empty {
     /* 资源库卡片：图片在上、信息在下，别再左图右文挤成一长条 */
     html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
         display: block !important;
+        height: auto !important; /* 抵消桌面端的固定 200 高，否则图上文下会被截断 */
         min-height: 0;
     }
 
