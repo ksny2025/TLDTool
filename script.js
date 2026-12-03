@@ -6,8 +6,9 @@
     var host = (location.hostname || '').toLowerCase();
     var remote = (host === 'znine.fun' || host === 'www.znine.fun' || host === 'ksny2025.github.io');
     var PRIMARY = 'https://api.znine.fun:54037';
-    // 54037 是非标准端口，部分移动网络会直接掐断，备用走另一条隧道（只有 AAAA，靠手机 IPv6）
-    var BACKUP = 'https://v6.znine.fun:18081';
+    // 备用入口留了位置，但 v6.znine.fun:18081 现在指向的不是本站后端（返回 404、无 CORS 头），
+    // 先置空，等那边配好再把地址填进来
+    var BACKUP = '';
     window.__API_BASE = remote ? PRIMARY : '';
     window.__API_BACKUP = remote ? BACKUP : '';
     if (!window.__API_BASE) return;
@@ -20,7 +21,8 @@
     if (!origFetch) return;
     window.fetch = function (input, init) {
         if (typeof input === 'string') input = window.__apiUrl(input);
-        if (typeof input !== 'string' || input.indexOf(PRIMARY) !== 0) return origFetch.call(this, input, init);
+        if (typeof input !== 'string') return origFetch.call(this, input, init);
+        if (!BACKUP || input.indexOf(PRIMARY) !== 0) return origFetch.call(this, input, init);
         var backupUrl = BACKUP + input.slice(PRIMARY.length);
         return origFetch.call(this, input, init).then(function (r) {
             // 网关级别的失败才换备用入口，业务错误（401/403/404）原样返回
