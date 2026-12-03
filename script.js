@@ -1131,18 +1131,19 @@
         h += '<div class="software-cat">' + esc(catLabel) + '</div>';
         h += '<div class="software-name">' + esc(s.name) + '</div>';
         h += '<div class="software-desc">' + esc(s.desc) + '</div>';
-        h += '<div class="version-meta software-meta">版本 ' + esc(s.version || '-')
-           + ' · 大小 ' + esc(s.size || '-')
-           + ' · ' + esc(s.date || '-') + ' · ' + esc(s.author || '-');
-        if (s.uploader && !s.uploader_admin) h += ' · 上传 ' + esc(s.uploader);
+        h += '<div class="version-meta software-meta">' + esc(s.version || '-')
+           + ' · ' + esc(s.size || '-')
+           + ' · ' + esc(s.date || '-');
+        if (s.uploader && !s.uploader_admin) h += ' · ' + esc(s.uploader);
         h += '</div>';
         h += '<div class="software-foot"><div class="dl-mini-stats">'
-           + '<span title="' + T('浏览') + '">◎ ' + num(s.views) + '</span>'
-           + '<span title="' + T('点赞') + '">♡ ' + num(s.likes) + '</span>'
-           + '<span title="' + T('收藏') + '">★ ' + num(s.favs) + '</span>'
-           + '<span title="' + T('回复') + '">✎ ' + (s.replies || []).length + '</span>'
-           + '<span class="dl-count" title="' + T('下载') + '" data-soft="' + esc(s.id) + '">' + (downloads[s.id] || 0) + '</span>'
-           + '</div>';
+           + '<span title="' + T('浏览') + '">◎ ' + num(s.views) + '</span>';
+        var dlNow = Number(downloads[s.id]) || 0;
+        if (dlNow > 0) {
+            h += '<span class="dl-count" title="' + T('下载') + '" data-soft="' + esc(s.id) + '">'
+               + dlNow + '</span>';
+        }
+        h += '</div>';
         if (mirrors(s).length) {
             h += '<button type="button" class="download-btn" data-id="' + esc(s.id) + '">' + T('下载') + '</button>';
         }
@@ -1215,8 +1216,11 @@
         h += '</div>';
         h += '<div class="bz-short-name">' + esc(s.name) + '</div>';
         h += '<div class="bz-short-sub">';
-        h += '<span class="bz-dl"><i>↓</i><span class="hc-dl-count" data-soft="' + esc(s.id) + '">'
-           + (downloads[s.id] || 0) + '</span></span>';
+        var dlN = Number(downloads[s.id]) || 0;
+        if (dlN > 0) {
+            h += '<span class="bz-dl"><i>↓</i><span class="hc-dl-count" data-soft="' + esc(s.id) + '">'
+               + dlN + '</span></span>';
+        }
         if (year) h += '<span class="bz-year">' + esc(year) + '</span>';
         h += '</div></div>';
         return h;
@@ -1268,9 +1272,7 @@
         if (uploadToggle) uploadToggle.checked = uploadOpen;
         if (uploadBtn) {
             var allowed = uploadAllowed();
-            uploadBtn.textContent = allowed
-                ? (logged ? T('＋ 上传资源') : T('＋ 上传资源（需登录）'))
-                : T('上传功能已关闭');
+            uploadBtn.textContent = allowed ? T('＋ 上传资源') : T('上传功能已关闭');
             uploadBtn.disabled = !allowed;
             uploadBtn.classList.toggle('is-off', !allowed);
         }
@@ -1624,6 +1626,8 @@
                 : T('共 ') + siteList.length + T(' 个资源');
         }
         if (statResources) statResources.textContent = String(siteList.length);
+        var heroRes = document.getElementById('heroStatRes');
+        if (heroRes) heroRes.textContent = String(siteList.length);
         if (searchClear) searchClear.style.display = query ? '' : 'none';
         renderShare();
         syncAuthUI();
@@ -1673,10 +1677,19 @@
         if (!logged) {
             if (profileCard.parentNode) profileCard.parentNode.classList.add('is-guest');
             profileCard.innerHTML = '<div class="profile-guest">' +
-                '<div class="profile-guest-icon">👤</div>' +
+                '<div class="profile-guest-icon">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.4 7.4 0 0 1 14.4 0"/>' +
+                    '</svg>' +
+                '</div>' +
                 '<div class="profile-guest-title">' + T('登录后查看你的收藏、点赞和上传') + '</div>' +
                 '<div class="profile-guest-sub">' + T('收藏的资源会集中显示在这里，方便下次快速找到。') + '</div>' +
                 '<button type="button" class="f-btn primary" data-pact="login">' + T('登录 / 注册') + '</button>' +
+                '<div class="profile-guest-perks">' +
+                    '<div><b>' + T('收藏资源') + '</b><span>' + T('常用模组一键存下') + '</span></div>' +
+                    '<div><b>' + T('点赞评论') + '</b><span>' + T('给作者一点反馈') + '</span></div>' +
+                    '<div><b>' + T('上传资源') + '</b><span>' + T('分享你自己的文件') + '</span></div>' +
+                '</div>' +
                 '</div>';
             if (profileListCard) profileListCard.style.display = 'none';
             return;
@@ -2026,6 +2039,11 @@
         if (!getToken()) { goLogin(); return; }
         openModal(null);
     });
+
+    // 从首页 / 顶栏带 #upload 进来时直接打开上传弹窗
+    if (uploadBtn && location.hash === '#upload') {
+        setTimeout(function() { uploadBtn.click(); }, 500);
+    }
 
     // 玩家分享：上传模组 / 存档（默认选中「长途旅行」分区）
     var shareUploadBtn = document.getElementById('shareUploadBtn');
@@ -3910,6 +3928,8 @@
                 if (Object.prototype.hasOwnProperty.call(downloads, k)) dlSum += Number(downloads[k]) || 0;
             }
             statDownloads.textContent = dlSum;
+            var heroDl = document.getElementById('heroStatDl');
+            if (heroDl) heroDl.textContent = dlSum;
         }
         document.querySelectorAll('.dl-count').forEach(function(span) {
             var n = downloads[span.getAttribute('data-soft')] || 0;

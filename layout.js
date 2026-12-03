@@ -21,6 +21,7 @@
             flame: '<path d="M12 3c3.2 3 5 5.4 5 8.4A5 5 0 0 1 7 11.4C7 8.4 8.8 6 12 3z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.2-2.6-3-4.4-1.8 1.8-3 2.8-3 4.4a3 3 0 0 0 3 3z"/>',
             grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
             user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.4 7.4 0 0 1 14.4 0"/>',
+            upload: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
             chevron: '<path d="M6 9l6 6 6-6"/>'
         }[name] || '';
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -102,6 +103,7 @@
                     '</div>' +
                 '</div>' +
             '</div>' +
+            '<a class="bz-nav-cta" href="' + base + 'library.html#upload">' + bzIcon('upload') + '上传资源</a>' +
         '</nav>';
 
     aside.innerHTML = bzHomeHtml;

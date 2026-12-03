@@ -35,7 +35,7 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
-    <link rel="stylesheet" href="home-bz.css?v=4">
+    <link rel="stylesheet" href="home-bz.css?v=6">
 </head>
 <body data-nav="home" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
@@ -44,6 +44,55 @@
     <main class="main-content">
         <div id="home-page" class="page-view active-page">
             <div class="bz-wrap">
+
+                <section class="bz-hero" aria-label="站点介绍">
+                    <div class="bz-hero-copy">
+                        <span class="bz-hero-kicker">BENBAIJIE · 资源下载站</span>
+                        <h1>把好用的<em>模组与工具</em><br>整理成一份能直接下的清单</h1>
+                        <p class="bz-hero-desc">长途旅行模组、长途旅行小助手、模组加载器，以及常用的工具、软件与游戏资源。每个文件都经过人工检查，链接长期有效；登录之后还能上传自己的资源。</p>
+                        <div class="bz-hero-actions">
+                            <a class="bz-btn bz-btn-primary" href="library.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                                浏览全部资源
+                            </a>
+                            <a class="bz-btn bz-btn-ghost" href="library.html#upload">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                                上传资源
+                            </a>
+                        </div>
+                        <div class="bz-hero-tags">
+                            <span>热门搜索</span>
+                            <a href="library.html?q=长途旅行">长途旅行模组</a>
+                            <a href="library.html?q=小助手">小助手</a>
+                            <a href="library.html?q=加载器">模组加载器</a>
+                            <a href="library.html?q=apk">APK</a>
+                        </div>
+                    </div>
+                    <div class="bz-hero-stats">
+                        <div class="bz-hero-stat"><b id="heroStatRes">-</b><span>在线资源</span></div>
+                        <div class="bz-hero-stat"><b id="heroStatCat">5</b><span>资源分类</span></div>
+                        <div class="bz-hero-stat"><b id="heroStatDl">-</b><span>累计下载</span></div>
+                    </div>
+                </section>
+
+                <nav class="bz-quick" aria-label="快捷入口">
+                    <a href="library.html">
+                        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></i>
+                        <div class="bz-quick-txt"><b>资源库</b><span>按分类找全部资源</span></div>
+                    </a>
+                    <a href="#hotRank">
+                        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.2 3 5 5.4 5 8.4A5 5 0 0 1 7 11.4C7 8.4 8.8 6 12 3z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.2-2.6-3-4.4-1.8 1.8-3 2.8-3 4.4a3 3 0 0 0 3 3z"/></svg></i>
+                        <div class="bz-quick-txt"><b>热门排行</b><span>看大家最近在下载</span></div>
+                    </a>
+                    <a href="chat.html">
+                        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/></svg></i>
+                        <div class="bz-quick-txt"><b>聊天室</b><span>提问、反馈、闲聊</span></div>
+                    </a>
+                    <a href="library.html#upload">
+                        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></i>
+                        <div class="bz-quick-txt"><b>上传资源</b><span>分享你自己的文件</span></div>
+                    </a>
+                </nav>
 
                 <div class="bz-mainwrap">
                     <div class="bz-main">
@@ -131,7 +180,7 @@
                             <div class="bz-sidenav-list" id="homeCatList"></div>
                         </nav>
 
-                        <section class="bz-block">
+                        <section class="bz-block" id="hotRank">
                             <div class="bz-block-head">
                                 <span>热门排行</span>
                                 <button type="button" class="bz-mini" id="hotShuffle">换一批</button>
@@ -229,8 +278,8 @@
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261202a"></script>
-<script src="script.js?v=20261202b"></script>
+<script src="layout.js?v=20261203a"></script>
+<script src="script.js?v=20261203d"></script>
 <script>
 /* 赞助弹窗：点按钮显示对应收款码 */
 (function () {
