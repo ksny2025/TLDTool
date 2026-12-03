@@ -216,19 +216,7 @@
         }, 9800);
     }
 
-    // 软件卡片图片：点开大图（事件委托，兼容动态渲染的卡片）
-    document.addEventListener('click', function(e) {
-        var container = e.target.closest('.software-img');
-        if (!container) return;
-        if (container.closest('.tld-mod')) return; // 模组卡片点图片=打开详情页，不弹大图
-        var imgElement = container.querySelector('img');
-        if (imgElement && imgElement.src) {
-            window.open(imgElement.src, '_blank');
-        } else {
-            var fallbackSrc = container.getAttribute('data-img-src');
-            if (fallbackSrc) window.open(fallbackSrc, '_blank');
-        }
-    });
+    // 卡片封面不再单独弹原图，点哪都进详情页（见 handleAreaClick）
 
     var announcementItems = document.querySelectorAll('.announcement-item');
     announcementItems.forEach(function(item, idx) {
@@ -2590,7 +2578,6 @@
             }
             return;
         }
-        if (e.target.closest('.software-img')) return; // 点图片 = 看大图
         openDetailOrModal(item);
     }
     if (grid) grid.addEventListener('click', handleAreaClick);
