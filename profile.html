@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=6">
-    <link rel="stylesheet" href="bz-page.css?v=14">
+    <link rel="stylesheet" href="bz-page.css?v=15">
 </head>
 <body data-nav="profile" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
@@ -34,6 +34,40 @@
                     <a href="index.html">主页</a><span class="sep">/</span><span>我的</span>
                 </nav>
                 <div class="bz-headcat"><h1>我的</h1><span class="bz-sub">收藏、点赞、上传与回复</span></div>
+
+                <section class="bz-panel sys-panel" id="sysPanel">
+                    <div class="sys-head">
+                        <h2 class="sys-title">服务器状态</h2>
+                        <span class="sys-live" id="sysLive"><i></i>正在连接</span>
+                    </div>
+                    <div class="sys-body">
+                        <div class="sys-gauges">
+                            <div class="sys-gauge" id="sysGaugeCpu">
+                                <svg viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="sys-arc-bg" cx="60" cy="60" r="50"></circle>
+                                    <circle class="sys-arc-fg" cx="60" cy="60" r="50"></circle>
+                                </svg>
+                                <div class="sys-gauge-txt">
+                                    <span class="sys-num">--</span><span class="sys-unit">%</span>
+                                    <em>CPU 占用</em>
+                                </div>
+                            </div>
+                            <div class="sys-gauge" id="sysGaugeMem">
+                                <svg viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="sys-arc-bg" cx="60" cy="60" r="50"></circle>
+                                    <circle class="sys-arc-fg" cx="60" cy="60" r="50"></circle>
+                                </svg>
+                                <div class="sys-gauge-txt">
+                                    <span class="sys-num">--</span><span class="sys-unit">%</span>
+                                    <em>内存占用</em>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sys-metrics" id="sysMetrics"></div>
+                    </div>
+                    <div class="sys-disks" id="sysDisks"></div>
+                </section>
+
                 <div class="bz-profile-grid">
                     <section class="card-pane bz-panel bz-profile-side" id="profileCard"></section>
                     <div class="bz-profile-main">
@@ -81,6 +115,6 @@
 
 <script src="detail-manifest.js"></script>
 <script src="layout.js?v=20261203a"></script>
-<script src="script.js?v=20261203d"></script>
+<script src="script.js?v=20261203e"></script>
 </body>
 </html>

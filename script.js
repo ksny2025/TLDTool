@@ -4554,3 +4554,192 @@
         }
     }
 })();
+
+/* ===== 我的页：服务器状态面板 =====
+   数据来自后端 /api/sysinfo（psutil + WMI）；后端连不上时整块降级成「离线」。 */
+(function () {
+    var panel = document.getElementById('sysPanel');
+    if (!panel) return;
+
+    var live = document.getElementById('sysLive');
+    var metrics = document.getElementById('sysMetrics');
+    var diskBox = document.getElementById('sysDisks');
+    var gaugeCpu = document.getElementById('sysGaugeCpu');
+    var gaugeMem = document.getElementById('sysGaugeMem');
+    var ARC = 235.62;      // 270° 弧长：2 * PI * 50 * 0.75
+    var CIRC = 314.16;
+    var busy = false;
+    var timer = null;
+
+    function pad(n) {
+        return n < 10 ? '0' + n : '' + n;
+    }
+
+    function esc(s) {
+        return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+    }
+
+    function fmtSize(n) {
+        n = Number(n);
+        if (!isFinite(n) || n <= 0) return '0';
+        var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        var i = 0;
+        while (n >= 1024 && i < units.length - 1) {
+            n = n / 1024;
+            i++;
+        }
+        var txt = (i === 0 || n >= 100) ? Math.round(n) : n.toFixed(1);
+        return txt + ' ' + units[i];
+    }
+
+    function fmtRate(v) {
+        var n = Number(v) || 0;
+        if (n < 1024) return Math.round(n) + ' B/s';
+        return fmtSize(n) + '/s';
+    }
+
+    function fmtUptime(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        var d = Math.floor(sec / 86400);
+        var h = Math.floor((sec % 86400) / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        if (d > 0) return d + ' 天 ' + h + ' 小时';
+        if (h > 0) return h + ' 小时 ' + m + ' 分';
+        return m + ' 分钟';
+    }
+
+    function fmtClock(ts) {
+        var d = new Date((Number(ts) || 0) * 1000);
+        return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function setGauge(el, pct, baseTone) {
+        if (!el) return;
+        pct = Math.max(0, Math.min(100, Number(pct) || 0));
+        var fg = el.querySelector('.sys-arc-fg');
+        var num = el.querySelector('.sys-num');
+        if (fg) fg.style.strokeDasharray = (ARC * pct / 100).toFixed(2) + ' ' + CIRC;
+        if (num) num.textContent = pct < 10 ? pct.toFixed(1) : String(Math.round(pct));
+        el.setAttribute('data-tone', pct >= 92 ? 'danger' : (pct >= 80 ? 'warn' : baseTone));
+    }
+
+    function metric(label, value, cls, attr) {
+        return '<div class="sys-metric' + (cls ? ' ' + cls : '') + '">' +
+            '<span class="k">' + label + '</span>' +
+            '<span class="v"' + (attr || '') + '>' + value + '</span></div>';
+    }
+
+    function render(d) {
+        var cpu = d.cpu || {};
+        var mem = d.mem || {};
+        var net = d.net || {};
+
+        setGauge(gaugeCpu, cpu.percent, 'cpu');
+        setGauge(gaugeMem, mem.percent, 'mem');
+
+        var noTemp = (cpu.temp === null || cpu.temp === undefined);
+        var temp = noTemp ? '—' : Number(cpu.temp).toFixed(1) + ' °C';
+        var freq = '—';
+        if (cpu.freq) {
+            freq = cpu.freq >= 1000 ? (cpu.freq / 1000).toFixed(1) + ' GHz' : cpu.freq + ' MHz';
+        }
+        metrics.innerHTML =
+            metric('处理器', esc(cpu.name || '—'), 'wide') +
+            metric('CPU 温度', temp, '', noTemp
+                ? ' title="主板未开放温度传感器"'
+                : ' title="读自主板 ACPI 传感器，空载时偏低，与 BIOS 里的核心温度有差距"') +
+            metric('核心 / 线程', (cpu.cores || 0) + ' 核 ' + (cpu.threads || 0) + ' 线程') +
+            metric('主频', freq) +
+            metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total)) +
+            metric('已运行', fmtUptime(d.uptime)) +
+            metric('开机时间', fmtClock(d.boot_time)) +
+            metric('进程数', (d.procs || 0) + ' 个') +
+            metric('系统', esc(d.os || '—')) +
+            metric('网络', '↑ ' + fmtRate(net.up) + '　↓ ' + fmtRate(net.down), 'wide');
+
+        var disks = d.disks || [];
+        if (!disks.length) {
+            diskBox.innerHTML = '<div class="sys-disk-head">存储<span>未检测到分区</span></div>';
+        } else {
+            var items = disks.map(function (dk) {
+                var pct = Math.max(0, Math.min(100, Number(dk.percent) || 0));
+                var barCls = pct >= 97 ? ' is-danger' : (pct >= 90 ? ' is-warn' : '');
+                var name = String(dk.mount || '').replace(/\\+$/, '') || '?';
+                return '<li class="sys-disk-item">' +
+                    '<div class="sys-disk-top"><b>' + esc(name) + '</b>' +
+                    (dk.label ? '<span class="lb">' + esc(dk.label) + '</span>' : '') +
+                    '<em>' + fmtSize(dk.used) + ' / ' + fmtSize(dk.total) + '</em></div>' +
+                    '<div class="sys-disk-bar' + barCls + '"><i style="width:' + pct + '%"></i></div>' +
+                    '</li>';
+            }).join('');
+            var phys = d.physical || [];
+            var physLine = '';
+            if (phys.length) {
+                physLine = '<div class="sys-disk-phys">' + phys.map(function (p) {
+                    var kind = p.kind && p.kind !== '磁盘' ? ' · ' + p.kind : '';
+                    return esc(p.model || '硬盘') + ' · ' + fmtSize(p.total) + kind;
+                }).join('<br>') + '</div>';
+            }
+            diskBox.innerHTML =
+                '<div class="sys-disk-head">存储<span>' +
+                (phys.length ? phys.length + ' 块硬盘 · ' : '') + disks.length + ' 个分区</span></div>' +
+                '<ul class="sys-disk-list">' + items + '</ul>' + physLine;
+        }
+
+        var now = new Date();
+        live.className = 'sys-live is-on';
+        live.innerHTML = '<i></i>实时 · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    }
+
+    function fail() {
+        live.className = 'sys-live is-off';
+        live.innerHTML = '<i></i>监控服务离线';
+        if (!metrics.childNodes.length) {
+            metrics.innerHTML = '<div class="sys-empty" style="grid-column:1 / -1">后端没有响应，暂时读不到服务器状态。</div>';
+        }
+        if (!diskBox.childNodes.length) {
+            diskBox.innerHTML = '<div class="sys-empty">接口 /api/sysinfo 不可用</div>';
+        }
+    }
+
+    function load() {
+        if (busy) return;
+        busy = true;
+        var req;
+        try {
+            req = fetch('/api/sysinfo', { cache: 'no-store' });
+        } catch (e) {
+            busy = false;
+            fail();
+            return;
+        }
+        req.then(function (r) {
+            if (!r || !r.ok) throw new Error('bad status');
+            return r.json();
+        }).then(function (d) {
+            busy = false;
+            if (!d || !d.ok) {
+                fail();
+                return;
+            }
+            render(d);
+        }).catch(function () {
+            busy = false;
+            fail();
+        });
+    }
+
+    load();
+    timer = setInterval(load, 10000);
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            clearInterval(timer);
+            timer = null;
+        } else if (!timer) {
+            load();
+            timer = setInterval(load, 10000);
+        }
+    });
+})();
