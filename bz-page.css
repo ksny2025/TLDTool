@@ -3421,13 +3421,28 @@ html[data-theme] .bz-home .bz-profile-main .download-grid {
 
     html[data-theme] .bz-home .bz-profile-side .profile-head {
         flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
         text-align: left;
         padding: 18px 16px 14px;
     }
 
+    /* 横排时信息区必须能吃满剩余宽度，否则会被按钮挤成一字一行 */
+    html[data-theme] .bz-home .bz-profile-side .profile-id {
+        width: auto;
+        flex: 1 1 120px;
+        min-width: 0;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-sub {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     html[data-theme] .bz-home .bz-profile-side .profile-actions {
         width: auto;
+        flex: 0 0 auto;
     }
 
     html[data-theme] .bz-home .bz-profile-side .profile-stats {
@@ -3436,6 +3451,29 @@ html[data-theme] .bz-home .bz-profile-main .download-grid {
 
     html[data-theme] .bz-home .bz-profile-main .download-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    /* 四个标签页在手机上横向滚动，不折行 */
+    html[data-theme] .bz-home .bz-profile-main .dl-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    html[data-theme] .bz-home .bz-profile-main .dl-tabs .dl-tab {
+        flex: none;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-theme] .bz-home .bz-profile-side .profile-head {
+        gap: 10px;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-actions {
+        flex: 1 0 100%;
+        justify-content: flex-start;
     }
 }
 
