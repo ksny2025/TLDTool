@@ -46,7 +46,7 @@
     <p><strong>BENBAIJIE 资源下载站</strong> 最新公告与站点动态。</p>
 </footer>
 
-<script src="layout.js?v=20261203a"></script>
+<script src="layout.js?v=20261203c"></script>
 <script>
 (function () {
     var host = (location.hostname || '').toLowerCase();
@@ -65,17 +65,19 @@
     function render(list) {
         var box = document.getElementById('annList');
         if (!box) return;
+        var T = window.T || function (s) { return s; };
         if (!list || !list.length) {
-            box.innerHTML = '<div class="announcement-empty">暂无公告</div>';
+            box.innerHTML = '<div class="announcement-empty">' + T('暂无公告') + '</div>';
             return;
         }
         box.innerHTML = list.map(function (a) {
             return '<div class="announcement-item">' +
                 '<div class="announcement-title">' + esc(a.title) + '</div>' +
-                '<div class="announcement-meta"><span>日期 ' + fmtDate(a.time) + '</span><span>作者 ' + esc(a.author) + '</span></div>' +
+                '<div class="announcement-meta"><span>' + T('日期 ') + fmtDate(a.time) + '</span><span>' + T('作者 ') + esc(a.author) + '</span></div>' +
                 '<div class="announcement-content">' + esc(a.content) + '</div>' +
                 '</div>';
         }).join('');
+        if (window.__applyLangText) window.__applyLangText(box);
     }
     fetch(API + '/api/announcements').then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.ok) { render(res.announcements); return; }

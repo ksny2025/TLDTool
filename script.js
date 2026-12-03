@@ -860,6 +860,7 @@
                 if (isAdmin()) h += '<div class="compose-btns ann-btns"><button type="button" class="f-btn ann-edit" data-id="' + a.id + '">' + T('编辑') + '</button><button type="button" class="f-btn ann-del" data-id="' + a.id + '">' + T('删除') + '</button></div>';
                 return h + '</div>';
             }).join('');
+            if (window.__applyLangText) window.__applyLangText(annList);
         }
         fetch('/api/announcements').then(function(res) { return res.json(); }).then(function(res) {
             if (res && res.ok) { renderAnns(res.announcements); return; }
@@ -1472,8 +1473,7 @@
         if (!dlSections) return;
         var plain = !query && activeCat === '全部';
         dlSections.style.display = plain ? '' : 'none';
-        if (dlAllCount) dlAllCount.textContent = T('共 ') + shownCount + T(' 个');
-        if (!plain) return;
+        if (dlAllCount) dlAllCount.textContent = T('共 ') + shownCount + T(' 个');        if (!plain) return;
         var latest = siteList.slice().sort(function(a, b) {
             return String(b.date || '').localeCompare(String(a.date || ''));
         }).slice(0, 4);
@@ -1487,6 +1487,10 @@
         if (dlHotGrid) {
             dlHotGrid.innerHTML = hot.map(function(s) { return cardHtml(s, true, false); }).join('');
             if (window.__bindCardFx) window.__bindCardFx(dlHotGrid);
+        }
+        if (window.__applyLangText) {
+            if (dlLatestGrid) window.__applyLangText(dlLatestGrid);
+            if (dlHotGrid) window.__applyLangText(dlHotGrid);
         }
     }
 
@@ -1588,7 +1592,7 @@
                     ? T('全部资源') : T(homeCatMode);
             }
             var bzSub = document.getElementById('bzCatSub');
-            if (bzSub) bzSub.textContent = T('共 ') + bzTotal + T(' 个资源 · 持续更新');
+            if (bzSub) bzSub.textContent = T('共 ') + bzTotal + T(' 个资源') + ' · ' + T('持续更新');
         }
 
         var homeCats = document.getElementById('homeCatList');
@@ -3058,6 +3062,7 @@
                 '</div>' +
             '</div>';
         }).join('');
+        if (window.__applyLangText) window.__applyLangText(grid);
         renderPager(totalPages);
     }
 
@@ -3972,308 +3977,6 @@
     });
 })();
 
-(function() {
-    var STORE_KEY = 'site_lang';
-    var DICT = {
-        '主页': 'Home', '下载': 'Download', '公告🔥': 'News🔥', '聊天💬': 'Chat💬',
-        '聊天': 'Chat', '公告': 'News', '上传功能已关闭': 'Uploads disabled', '允许用户上传资源': 'Allow user uploads',
-        '欢迎来到长途旅行下载站！': 'Welcome to the TLD download site!',
-        '长途旅行小助手（他能为你的长途旅行添加模组！）': 'TLD Helper (adds mods to your game!)',
-        '模组加载 | 助手工具 ': 'Mod Loader | Helper Tools ',
-        '主播B站': 'Bilibili', '主播酷安': 'Coolapk', '主播抖音': 'Douyin',
-        '软件下载': 'Downloads',
-        '资源库': 'Library', '搜索资源': 'Search', '最近更新': 'Recently Updated',
-        '浏览全部资源 →': 'Browse all →', '资源总数': 'Resources',
-        '＋ 上传资源': '+ Upload', '＋ 上传资源（需登录）': '+ Upload (login required)',
-        '上传资源': 'Upload Resource', '编辑资源': 'Edit Resource', '保存修改': 'Save Changes',
-        '点击选择文件，或直接把文件拖到这里': 'Click to choose a file, or drag it here',
-        '请先登录后再上传资源': 'Please log in before uploading',
-        '模组加载器': 'Mod Loaders', '小助手': 'Helpers', '游戏本体': 'Game Files', '工具': 'Tools',
-        '游戏': 'Games', 'apk': 'APK', '文件': 'Files', '软件': 'Software',
-        '长途旅行': 'The Long Drive', '模组': 'Mod', '存档': 'Save', '类型': 'Type',
-        '玩家分享': 'Player Shares', '还没有玩家分享': 'No player shares yet',
-        ' 个分享': ' shares',
-        '待审核': 'Pending', '通过': 'Approve', '拒绝': 'Reject',
-        '已提交，审核通过后显示': 'Submitted, visible after approval',
-        '已通过审核': 'Approved', '已拒绝并删除': 'Rejected and deleted',
-        '直链下载': 'Direct Download', '下载速度稳定': 'Stable speed',
-        '小飞机网盘': 'Feijipan', '不限速，无需登录': 'No speed limit, no login',
-        '夸克网盘': 'Quark Drive', '123 网盘': '123 Drive', '百度网盘': 'Baidu Drive',
-        '整合全部资源': 'All resources', '需登录百度账号': 'Baidu account required',
-        '选择下载方式': 'Choose download source', '没有找到相关资源': 'No resources found',
-        '网站资源': 'Site Resources', '🚗 长途旅行模组下载': '🚗 TLD Mods',
-        '共 ': 'Total: ', ' 个模组': ' mods', ' 个资源': ' resources',
-        '搜索模组名称、简介、作者…': 'Search mods, authors, descriptions…',
-        '没有找到相关模组': 'No mods found', '换个关键词或分类试试': 'Try another keyword or category',
-        '清空筛选': 'Clear filters', '加载更多模组': 'Load more mods',
-        '下载模组': 'Download Mod', '作者 ': 'Author: ', '依赖 ': 'Requires: ',
-        '详情': 'Details', '返回列表': 'Back to list', '（暂无简介）': '(No description)',
-        '保存到游戏 Mods 文件夹': 'Save to game Mods folder',
-        '默认 文档\\TheLongDrive\\Mods，选择一次后自动记住': 'Defaults to Documents\\TheLongDrive\\Mods, remembered after first pick',
-        '普通下载': 'Normal download', '保存到浏览器下载目录': 'Saves to browser Downloads folder',
-        '提示：首次保存会请你选择 文档\\TheLongDrive\\Mods 文件夹，只选一次，之后所有模组自动写入': 'Tip: first save asks you to pick Documents\\TheLongDrive\\Mods — chosen once, reused afterwards',
-        '当前浏览器不支持直接保存到文件夹（需 Chrome / Edge），可先用普通下载': 'This browser cannot save to folders (needs Chrome / Edge). Use normal download instead.',
-        '正在准备…': 'Preparing…', '正在下载 ': 'Downloading ', ' …': ' …',
-        '已保存到所选文件夹，进游戏即可生效': 'Saved to the selected folder — ready in game',
-        '保存失败，可换普通下载': 'Save failed, try normal download', '取消': 'Cancel',
-        '已开始下载到浏览器下载目录': 'Download started to browser Downloads folder',
-        '提示：模组来源于 WorkshopTLD 社区库（GitLab），点击「下载模组」直达 DLL 文件；下载后放入游戏目录 Mods 文件夹，配合模组加载器使用。列表每 6 小时自动同步一次。': "Mods come from the WorkshopTLD community library (GitLab). Click \"Download Mod\" to get the DLL, put it into the game's Mods folder with a mod loader. The list syncs every 6 hours.",
-        '换个关键词试试，或者清空搜索看看全部资源': 'Try another keyword or clear the search.',
-        '清空搜索': 'Clear search', '资源名称不能为空': 'Resource name is required',
-        '上传成功，感谢分享！': 'Uploaded successfully, thanks for sharing!',
-        '提示：网盘是小飞机网盘支持不登录直链下载，并且还不限速，但是我还是建议进群下载，因为群内的消息绝对是最新的！': 'Tip: Feijipan supports direct downloads without login or speed limits, but joining the QQ group is recommended for the latest updates!',
-        '最新公告': 'Announcements',
-        '登录': 'Login', '注册': 'Register', '忘记密码？': 'Forgot password?', '返回上一步': 'Back',
-        '获取验证码': 'Get Code', '账号管理': 'Account', '修改密码': 'Change Password', '退出登录': 'Logout',
-        '发送': 'Send', '聊天室': 'Chat Room', '论坛': 'Forum', '＋ 发帖': '+ New Post',
-        '取消': 'Cancel', '发布': 'Post', '发布公告': 'Publish', '保存修改': 'Save',
-        '邮箱格式不正确': 'Invalid email format',
-        '上传头像': 'Upload Avatar',
-        '关于我们': 'About Us', '进入官方QQ群 (点击跳转)': 'Join official QQ group (click)',
-        '网站开放时间: 2026.04.14': 'Online since: 2026.04.14',
-        '总访问量': 'Total views', '今日访问': 'Today', '当前在线': 'Online',
-        'BENBAIJIELoader注入器': 'BENBAIJIELoader Injector',
-        '此软件是集合了多个游戏的加载器，比较实用建议下载这个！基于长途旅行模组加载器改过来的。': 'A loader for multiple games. Recommended! Based on the TLD mod loader.',
-        '一键临时ROOT🔥': 'One-click Temp ROOT🔥',
-        '该工具可以为iqoovivo手机进行临时ROOT': 'Temporary ROOT for iQOO/vivo phones.',
-        '真正的异环': 'Real "Yihuan"',
-        '修改异环的画质，使他变得一坨，实现低配电脑畅玩异环（仅此娱乐）': 'Degrades Yihuan graphics so low-end PCs can run it (just for fun).',
-        '长途旅行本体🔥': 'The Long Drive (Game)🔥',
-        '该版本并不是最新的，但是用来加模组是最好的一个版本。': 'Not the latest version, but the best one for adding mods.',
-        '长途旅行小助手🔥': 'TLD Helper🔥',
-        '兼容模组加载器、加模组功能、一些小功能，目前没啥好更新的了，已是完全版。': 'Works with the mod loader, adds mods and small features. Final version.',
-        '长途旅行模组加载器🔥': 'TLD Mod Loader🔥',
-        '用来给长途旅行加载模组的，注意这个软件并不能添加模组。': 'Loads mods for The Long Drive. Note: it cannot add mods by itself.',
-        'Assets文件🔥': 'Assets Files🔥',
-        'Assets是mod的前置文件，不安装的话将会导致长途旅行模组不完全！': 'Required prerequisite for mods; without it mods will be incomplete!',
-        '后室模组加载器': 'Backrooms Mod Loader',
-        '由于后室更新了，目前模组是加不了的。': 'Backrooms was updated, so mods cannot be loaded currently.',
-        '植物大战僵尸杂交版辅助': 'PvZ Hybrid Helper',
-        '自己学习制作的一个辅助，没啥功能。': 'A helper I made while learning; not many features.',
-        '长途旅行车间工具': 'TLD Workshop Tool',
-        '由熙洛汉化的车间工具，该工具与原版车间工具功能相同，只是汉化了而已。': 'Workshop tool translated by Xiluo; same features as the original, just localized.',
-        '森林之子模组加载器': 'Sons of the Forest Mod Loader',
-        'BENBAIJIE个人制作，现在东西很少，也是基于长途旅行模组加载器改过来的。': 'Made by BENBAIJIE, few contents yet, based on the TLD mod loader.',
-        '森林科技加载': 'Forest Tech Loader',
-        '他可以帮你辅助游戏，BENBAIJIE个人制作，基于长途旅行模组加载器改过来的。': 'A game assistant by BENBAIJIE, based on the TLD mod loader.',
-        '邮箱': 'Email', '密码': 'Password', '用户名': 'Username', '验证码': 'Code',
-        '当前密码': 'Current password', '新密码（至少6位）': 'New password (min 6)',
-        '新密码': 'New password', '确认修改': 'Confirm',
-        '说点什么...': 'Say something...', '帖子标题': 'Post title',
-        '标签（用逗号分隔，最多5个）': 'Tags (comma separated, max 5)',
-        '分享点什么...': 'Share something...', '公告标题': 'Title', '公告内容...': 'Content...',
-        '搜索帖子标题、内容或作者...': 'Search title, content or author...',
-        '写下你的回复...': 'Write a reply...',
-        '已关注': 'Following', '+ 关注': '+ Follow', ' 粉丝': ' fans', ' 条回复': ' replies',
-        '回复': 'Reply', '删除': 'Delete', '编辑': 'Edit', '← 返回列表': '← Back to list',
-        '没有找到相关帖子': 'No posts found', '当前账号：': 'Account: ', '（管理员）': ' (Admin)',
-        '日期 ': 'Date ', '作者 ': 'By ', '关注 ': 'Following ', ' · 粉丝 ': ' · Fans ', ' · 发帖 ': ' · Posts ',
-        ' · 回复 ': ' · Replies ', ' · 下载 ': ' · ', ' 次': ' downloads',
-        '+ 发布软件': '+ Publish', '发布软件': 'Publish Software', '编辑软件': 'Edit Software',
-        '发布': 'Publish', '保存': 'Save', '移除图片': 'Remove Image',
-        '软件名称': 'Software name', '软件简介...': 'Description...',
-        '如 V1.0': 'e.g. V1.0', '如 2026-10-10': 'e.g. 2026-10-10', '如 3.75 MB': 'e.g. 3.75 MB',
-        '网盘链接或本地文件名': 'Download link or local file',
-        // 站点首页 / 资源库
-        '资源下载站': 'Download Center',
-        'BENBAIJIE · 官方资源站': 'BENBAIJIE · Official Site',
-        '长途旅行 · 模组加载器 · 实用工具，所有资源一站直达': 'The Long Drive · Mod Loader · Utilities, all in one place',
-        '搜索资源：工具、游戏、apk、软件…': 'Search: tools, games, APK, software…',
-        '搜索资源名称或作者…': 'Search resource name or author…',
-        '搜索资源名称、简介、作者…': 'Search name, description, author…',
-        '搜索模组名称、简介、作者…': 'Search mod name, description, author…',
-        '长途旅行模组下载': 'TLD Mods',
-        '默认排序': 'Default order', '最新发布': 'Newest', '下载最多': 'Most downloaded', '按名称': 'By name',
-        '找到 ': 'Found ', ' 个（共 ': ' (total ', ' 个资源）': ' resources)',
-        '上传资源需要先登录，': 'Login is required to upload. ',
-        '点此登录 / 注册': 'Login / Sign up',
-        '模组源': 'Mod source', '图片源': 'Image source',
-        'GitLab（默认）': 'GitLab (default)', '服务器（已缓存，更稳定）': 'Server (cached, more stable)',
-        '提示：模组来源于汉化作者B站：“网飞NetFei”（GitLab），点击「下载模组」直达 DLL 文件；下载后放入游戏目录 Mods 文件夹，配合模组加载器使用。列表每 6 小时自动同步一次。': 'Tip: mods come from the WorkshopTLD library (GitLab, localized by NetFei). Click "Download Mod" to get the DLL, then put it into the game Mods folder and use it with the mod loader. The list syncs every 6 hours.',
-        '提示：点「下载」可选择直链、小飞机网盘、夸克 / 123 / 百度网盘等镜像——直链下载速度稳定，网盘不限速；后端掉线时直链会自动切到静态站文件，仍可正常下载。登录后还可以上传自己的资源！': 'Tip: "Download" offers direct links plus Feijipan, Quark, 123 and Baidu mirrors. Direct links have stable speed; cloud drives have no speed limits. If the backend is offline, direct links fall back to static files. Log in to upload your own resources!',
-        // 模组加载器
-        '路径：': 'Path: ',
-        '修改': 'Change',
-        '模组加载器是否安装：': 'Loader installed: ',
-        '未检测': 'Not checked', '刷新': 'Refresh',
-        '模组加载器旧版': 'Mod Loader (Old)', '模组加载器新版': 'Mod Loader (New)',
-        '在线更新加载器': 'Update Loader Online',
-        '说明：当前选择「新版」，点下方「安装模组加载器」开始安装；「在线更新」只重新拉取最新 TLDLoader.dll。': 'Note: "New" is selected. Click "Install Mod Loader" below; "Update Loader Online" only re-downloads the latest TLDLoader.dll.',
-        '说明：当前选择「旧版」，点下方「安装模组加载器」开始安装；兼容老版本游戏。': 'Note: "Old" is selected. Click "Install Mod Loader" below; compatible with older game versions.',
-        '等待操作…': 'Waiting…',
-        '寻找游戏路径': 'Find Game Path', '安装模组加载器': 'Install Mod Loader',
-        '卸载模组加载器': 'Uninstall Mod Loader', '手动寻找路径': 'Choose Path Manually',
-'关于软件': 'About',
-        '文档目录：': 'Documents: ', '未选择': 'Not selected',
-        '一键定位文档目录': 'Auto Locate Documents',
-        '点击寻找，让你轻松完成模组一键安装': 'Click to find the game and install mods in one step',
-        '点击进入官网': 'Visit official site',
-        '作者：BENBAIJIE · 模组加载器网页版': 'By BENBAIJIE · Mod Loader Web Edition',
-        '提示：安装前请先关闭游戏（Steam 里退出 TheLongDrive），否则 DLL 被占用会写入失败。卸载会把 Assembly-CSharp.dll 还原成原版。此功能需要 Chrome / Edge，并且网站要通过 https 或 localhost 访问。': 'Tip: close the game first (exit TheLongDrive in Steam), otherwise the DLL is locked and writing fails. Uninstall restores the original Assembly-CSharp.dll. Requires Chrome / Edge and https or localhost.',
-        '已安装': 'Installed', '未安装': 'Not installed', '未选择': 'Not selected',
-        '已记住：': 'Saved: ',
-        '未选择（点右侧按钮，打开的窗口已定位到「文档」，直接确认即可）': 'Not selected (click the button; the dialog already opens at Documents)',
-        // 上传资源弹窗
-        '登录后即可上传资源，信息填写完成后即可发布；封面图片可选。': 'Log in to upload, fill in the details and publish. Cover image is optional.',
-        '⚠ 上传内容须知（请务必阅读）': '⚠ Upload rules (please read)',
-        '严禁发布色情、暴力、血腥恶心、赌博、诈骗及任何违法违规内容。': 'No pornographic, violent, gory, gambling, scam or illegal content.',
-        '严禁上传带病毒、木马、恶意脚本的文件或链接。': 'No files or links containing viruses, trojans or malicious scripts.',
-        '违规资源一经发现立即删除，违规账号将被封禁并拉黑邮箱。': 'Violating resources are removed immediately; offending accounts are banned and blacklisted.',
-        '我已确认资源符合以上要求，并愿意承担上传责任': 'I confirm this resource meets the rules and I take upload responsibility',
-        '资源名称': 'Resource name', '简介': 'Description',
-        '版本': 'Version', '日期': 'Date', '大小': 'Size', '作者': 'Author',
-        '小飞机网盘链接': 'Feijipan link', '夸克网盘链接': 'Quark link',
-        '123网盘链接': '123 Drive link', '百度网盘链接': 'Baidu Drive link',
-        '上传文件': 'Upload file', '封面图片': 'Cover image',
-        '本地文件名或完整链接，留空则只显示网盘': 'Local file name or full URL; leave empty to show only cloud drives',
-        '留空则不显示该项': 'Leave empty to hide this option', '留空则不显示': 'Leave empty to hide',
-        'png/jpg/gif/webp，最大10MB，可留空': 'png/jpg/gif/webp, max 10MB, optional',
-        '如：长途旅行模组加载器': 'e.g. TLD Mod Loader',
-        '简单介绍这个资源的用途...': 'Briefly describe what this resource does...',
-        '如 BENBAIJIELoaderV1.0.exe 或 https://...': 'e.g. BENBAIJIELoaderV1.0.exe or https://...',
-        '尚未选择游戏目录': 'No game folder selected',
-        '注册并登录': 'Sign up & login', '重置密码': 'Reset password', '返回登录': 'Back to login',
-        '邮箱验证码': 'Email code', '密码（至少6位）': 'Password (min 6)',
-        '注册时用的邮箱': 'Email used at sign-up',
-        // 音乐播放器
-        '歌单': 'Playlist', '暂无播放': 'Nothing playing', '未命名': 'Untitled',
-        '待添加': 'TBA', '待添加音频文件': 'Audio file missing',
-        '歌单还没有歌曲': 'No songs yet',
-        '示例歌曲 1': 'Sample Song 1', '示例歌曲 2': 'Sample Song 2', '示例歌曲 3': 'Sample Song 3',
-        // 下载方式 / 模组分类
-        '直链下载': 'Direct link',
-        '下载速度稳定': 'Stable speed', '不限速，无需登录': 'No speed limit, no login',
-        '小飞机网盘': 'Feijipan', '夸克网盘': 'Quark Drive', '123 网盘': '123 Drive', '百度网盘': 'Baidu Drive',
-        '上一页': 'Prev', '下一页': 'Next', '清空筛选': 'Clear filter',
-        'WorkshopTLD 主库': 'WorkshopTLD (Main)',
-        '全部': 'All', '未分类': 'Uncategorized',
-        '物品': 'Items', '游戏玩法': 'Gameplay', '生活质量': 'Quality of Life',
-        '车辆': 'Vehicles', '发动机': 'Engines', '武器': 'Weapons', '遗产': 'Legacy',
-        '非玩家角色': 'NPCs', '图形': 'Graphics', '作弊': 'Cheats', '模组的模组': 'Mods of Mods',
-        '建筑物': 'Buildings', '图形用户界面': 'GUI', '模组库': 'Mod Library',
-        '性能': 'Performance', '美容': 'Cosmetics',
-        // 资源分区 / 详情互动
-        '分区': 'Category', '热门': 'Hot', '其他': 'Other', '模组': 'Mods',
-        '点赞': 'Like', '已点赞': 'Liked', '收藏': 'Favorite', '已收藏': 'Favorited',
-        '浏览': 'Views', '发表回复': 'Post reply', '上传': 'Uploaded by',
-        '置顶': 'Pin', '取消置顶': 'Unpin', '已置顶': 'Pinned',
-        '暂无回复，来说两句吧': 'No replies yet — say something',
-        '登录后即可点赞、收藏和回复，': 'Log in to like, favorite and reply. ', '点此登录': 'Log in',
-        '回复内容不能为空': 'Reply cannot be empty', '回复失败': 'Reply failed',
-        '确定删除这条回复吗？': 'Delete this reply?', '删除失败': 'Delete failed',
-        '操作失败': 'Operation failed',
-        // 我的（个人中心）
-        '我的': 'Me', '管理员': 'Admin', 'BENBAIJIE 资源站用户': 'BENBAIJIE user',
-        '我的收藏': 'My Favorites', '我的点赞': 'My Likes', '我上传的': 'My Uploads', '我回复的': 'My Replies',
-        '登录后查看你的收藏、点赞和上传': 'Log in to see your favorites, likes and uploads',
-        '收藏的资源会集中显示在这里，方便下次快速找到。': 'Favorited resources are collected here so you can find them again quickly.',
-        '登录 / 注册': 'Log in / Sign up',
-        '还没有收藏任何资源': 'No favorites yet',
-        '在资源详情点「收藏」，资源就会出现在这里': 'Tap "Favorite" in a resource detail and it will appear here.',
-        '还没有点赞任何资源': 'No likes yet',
-        '喜欢的资源点个赞，下次好找回来': 'Like a resource to find it again easily.',
-        '还没有上传过资源': 'No uploads yet',
-        '点击资源库的「上传资源」分享你的作品': 'Use "Upload Resource" in the library to share your work.',
-        '还没有回复过资源': 'No replies yet',
-        '在资源详情里参与讨论，回复会显示在这里': 'Join the discussion in a resource detail; your replies show up here.',
-        '去资源库逛逛': 'Browse the library',
-        // 模组加载器（步骤版）
-        '选择游戏目录': 'Choose Game Folder', '加载器版本': 'Loader Version', '一键安装': 'One-Click Install',
-        '自动寻找（Steam）': 'Auto Find (Steam)', '手动选择文件夹': 'Pick Folder Manually', '更换': 'Change',
-        '旧版': 'Old', '兼容老版本游戏': 'For older game versions',
-        '已装过？点这里在线更新到最新版': 'Already installed? Click to update online',
-        '安装模组加载器': 'Install Mod Loader', '卸载': 'Uninstall', '刷新': 'Refresh',
-        '定位文档目录': 'Locate Documents', '关于': 'About', '尚未选择游戏目录': 'No game folder selected',
-        '等待操作…': 'Waiting…', '未检测': 'Not checked', '已安装': 'Installed', '未安装': 'Not installed'
-    };
-    var TEXT_SEL = '.nav-item, .page-title, .social-btn span, .software-name, .software-desc, .download-btn, .tip-warning, .home-sub, .home-title, .home-eyebrow, .hero-search-btn, .group-btn, .auth-tab, .auth-submit, .code-btn, .chat-send, .auth-link, .field-hint, #newPostBtn, #cancelPostBtn, .compose-btns .f-btn, #logoutBtn, .featured-title, .hero-tag, .dl-upload-btn, .dl-empty-title, #dlEmptyReset, #viewAllBtn, .dl-empty-sub, .dl-tab, .dl-login-link, .dl-upload-note, .dl-warn-title, .dl-content-warn li, .dl-img-hint, .dl-img-clear, .dl-sort option, .tld-opt option, #swCat option, .dl-admin-upload span, #tldEmptyReset, .loader-step-title, .loader-variant-btn b, .loader-variant-btn span, .loader-update-link, .loader-btn, .loader-mini-btn, .music-list-head, #profileGoLibrary, .pm-title, .pm-sub';
-    var NODE_SEL = '.dl-field, .tld-opt, .dl-warn-agree, .dl-login-hint, .loader-docs-row';
-
-    window.T = function(s) {
-        if ((localStorage.getItem(STORE_KEY) || 'zh') !== 'en') return s;
-        return DICT[s] || s;
-    };
-
-    function applyNodeText(root, toEn) {
-        root.querySelectorAll(NODE_SEL).forEach(function(el) {
-            el.childNodes.forEach(function(node) {
-                if (node.nodeType !== 3) return;
-                var key = node.nodeValue.trim();
-                if (!key) return;
-                if (!node._zh) node._zh = key;
-                node.nodeValue = toEn ? (DICT[node._zh] || node._zh) : node._zh;
-            });
-        });
-    }
-
-    function applyLang(lang) {
-        localStorage.setItem(STORE_KEY, lang);
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        var toEn = lang === 'en';
-        document.querySelectorAll(TEXT_SEL).forEach(function(el) {
-            if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
-            var zh = el.dataset.zh;
-            el.textContent = toEn ? (DICT[zh] || zh) : zh;
-        });
-        applyNodeText(document, toEn);
-        document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(function(el) {
-            if (!el.dataset.zhPh) el.dataset.zhPh = el.getAttribute('placeholder');
-            var zh = el.dataset.zhPh;
-            el.setAttribute('placeholder', toEn ? (DICT[zh] || zh) : zh);
-        });
-        document.querySelectorAll('.stat-badge').forEach(function(el) {
-            var node = el.firstChild;
-            if (!node || node.nodeType !== 3) return;
-            if (!el.dataset.zh) el.dataset.zh = node.nodeValue.trim();
-            node.nodeValue = (toEn ? (DICT[el.dataset.zh] || el.dataset.zh) : el.dataset.zh) + ' ';
-        });
-        document.querySelectorAll('.version-meta').forEach(function(el) {
-            el.childNodes.forEach(function(node) {
-                if (node.nodeType !== 3) return;
-                if (!node._zh) node._zh = node.nodeValue;
-                node.nodeValue = toEn
-                    ? node._zh.replace(/版本/g, 'Ver').replace(/日期/g, 'Date').replace(/大小/g, 'Size').replace(/作者/g, 'By')
-                    : node._zh;
-            });
-        });
-        var btn = document.getElementById('langBtn');
-        if (btn) btn.textContent = toEn ? '中文' : 'EN';
-        // 拆分后的每个页面都有自己的标题，保留页面自身的 title
-        if (!document.body.hasAttribute('data-keep-title')) {
-            document.title = toEn ? 'BENBAIJIE Download Center' : 'BENBAIJIE 资源下载站';
-        }
-        window.dispatchEvent(new Event('langchange'));
-    }
-
-    // 供动态渲染的区域（如下载页卡片）做局部翻译
-    window.__applyLangText = function(root) {
-        if (!root) return;
-        var toEn = (localStorage.getItem(STORE_KEY) || 'zh') === 'en';
-        root.querySelectorAll(TEXT_SEL).forEach(function(el) {
-            if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
-            var zh = el.dataset.zh;
-            el.textContent = toEn ? (DICT[zh] || zh) : zh;
-        });
-        applyNodeText(root, toEn);
-        root.querySelectorAll('.version-meta').forEach(function(el) {
-            el.childNodes.forEach(function(node) {
-                if (node.nodeType !== 3) return;
-                if (!node._zh) node._zh = node.nodeValue;
-                node.nodeValue = toEn
-                    ? node._zh.replace(/版本/g, 'Ver').replace(/日期/g, 'Date').replace(/大小/g, 'Size').replace(/作者/g, 'By')
-                    : node._zh;
-            });
-        });
-    };
-
-    var langBtn = document.getElementById('langBtn');
-    if (langBtn) {
-        langBtn.addEventListener('click', function() {
-            applyLang((localStorage.getItem(STORE_KEY) || 'zh') === 'en' ? 'zh' : 'en');
-        });
-    }
-    applyLang(localStorage.getItem(STORE_KEY) || 'zh');
-})();
 
 /* ===== 左上角音乐播放器 ===== */
 (function () {
@@ -4691,6 +4394,7 @@
         var now = new Date();
         live.className = 'sys-live is-on';
         live.innerHTML = '<i></i>实时 · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        if (window.__applyLangText) window.__applyLangText(panel);
     }
 
     function fail() {
@@ -4702,6 +4406,7 @@
         if (!diskBox.childNodes.length) {
             diskBox.innerHTML = '<div class="sys-empty">接口 /api/sysinfo 不可用</div>';
         }
+        if (window.__applyLangText) window.__applyLangText(panel);
     }
 
     function load() {

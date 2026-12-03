@@ -5,6 +5,9 @@
     var RES = window.__RESOURCE;
     if (!RES) return;
 
+    // 翻译由 layout.js 提供（详情页不加载 script.js）
+    var T = window.T || function (s) { return s; };
+
     var host = (location.hostname || '').toLowerCase();
     var REMOTE = (host === 'znine.fun' || host === 'www.znine.fun' || host === 'ksny2025.github.io');
     var API = REMOTE ? 'https://api.znine.fun:54037' : '';
@@ -64,11 +67,11 @@
         if (els.favs) els.favs.textContent = num(current.favs);
         if (els.likeBtn) {
             els.likeBtn.className = 'detail-btn' + (current.liked ? ' on' : '');
-            els.likeBtn.innerHTML = (current.liked ? '已点赞' : '点赞') + ' <b>' + num(current.likes) + '</b>';
+            els.likeBtn.innerHTML = (current.liked ? T('已点赞') : T('点赞')) + ' <b>' + num(current.likes) + '</b>';
         }
         if (els.favBtn) {
             els.favBtn.className = 'detail-btn' + (current.fav ? ' on' : '');
-            els.favBtn.innerHTML = (current.fav ? '已收藏' : '收藏') + ' <b>' + num(current.favs) + '</b>';
+            els.favBtn.innerHTML = (current.fav ? T('已收藏') : T('收藏')) + ' <b>' + num(current.favs) + '</b>';
         }
     }
 
@@ -77,16 +80,16 @@
         if (els.replyCount) els.replyCount.textContent = '（' + list.length + '）';
         if (!els.replyList) return;
         if (!list.length) {
-            els.replyList.innerHTML = '<div class="detail-empty">还没有评论，来抢沙发吧</div>';
+            els.replyList.innerHTML = '<div class="detail-empty">' + T('还没有评论，来抢沙发吧') + '</div>';
             return;
         }
         els.replyList.innerHTML = list.map(function (r) {
             var mine = r.mine || (!!username() && r.username === username());
             return '<div class="detail-comment-item" data-rid="' + esc(r.id) + '">' +
                 '<div class="detail-comment-head">' +
-                    '<span class="detail-comment-name">' + esc(r.username || '匿名') + '</span>' +
+                    '<span class="detail-comment-name">' + esc(r.username || T('匿名')) + '</span>' +
                     '<span class="detail-comment-time">' + esc(r.time || '') +
-                        (mine ? ' <button type="button" class="detail-comment-del" data-del="' + esc(r.id) + '">删除</button>' : '') +
+                        (mine ? ' <button type="button" class="detail-comment-del" data-del="' + esc(r.id) + '">' + T('删除') + '</button>' : '') +
                     '</span>' +
                 '</div>' +
                 '<div class="detail-comment-text">' + esc(r.text) + '</div>' +
@@ -99,7 +102,7 @@
         if (els.replyBox) els.replyBox.style.display = logged ? '' : 'none';
         if (els.replyHint) {
             els.replyHint.style.display = logged ? 'none' : '';
-            els.replyHint.innerHTML = '登录后即可点赞、收藏和评论，<a href="' + loginHref() + '">点此登录</a>';
+            els.replyHint.innerHTML = T('登录后即可点赞、收藏和评论，') + '<a href="' + loginHref() + '">' + T('点此登录') + '</a>';
         }
     }
 
@@ -199,13 +202,13 @@
         b.setAttribute('target', '_blank');
         b.setAttribute('rel', 'noopener noreferrer');
         b.setAttribute('data-ipv6', '1');
-        b.innerHTML = '<b>IPv6 直链</b><small>'
-            + (multi ? '共 ' + files.length + ' 个文件，点击选择' : 'IPv6 网络下更快')
+        b.innerHTML = '<b>' + T('IPv6 直链') + '</b><small>'
+            + (multi ? T('共 ') + files.length + T(' 个文件，点击选择') : T('IPv6 网络下更快'))
             + '</small>';
 
         var hint = b.querySelector('small');
         var show = function (ok) {
-            if (!ok && hint) hint.textContent = multi ? '需 IPv6 网络，点击仍可尝试' : '需 IPv6 网络，连不上会提示';
+            if (!ok && hint) hint.textContent = multi ? T('需 IPv6 网络，点击仍可尝试') : T('需 IPv6 网络，连不上会提示');
         };
         if (v6Probed) { show(v6Ok); } else { v6Waiters.push(show); }
 
@@ -221,7 +224,7 @@
             e.preventDefault();
             checkIpv6(function (ok) {
                 if (ok) { openIt(); return; }
-                if (window.confirm('当前网络连接不上 IPv6 服务器（可能没有 IPv6）。\n强制尝试下载可能失败，仍要继续吗？')) openIt();
+                if (window.confirm(T('当前网络连接不上 IPv6 服务器（可能没有 IPv6）。\n强制尝试下载可能失败，仍要继续吗？'))) openIt();
             });
         });
         a.parentNode.insertBefore(b, a.nextSibling);
@@ -256,7 +259,7 @@
                         if (res.error.indexOf('登录') !== -1) { localStorage.removeItem('chat_token'); location.href = loginHref(); }
                         else toast(res.error);
                     }
-                }).catch(function () { toast('无法连接服务器'); });
+                }).catch(function () { toast(T('无法连接服务器')); });
             });
         }
         if (els.favBtn) {
@@ -273,7 +276,7 @@
                         if (res.error.indexOf('登录') !== -1) { localStorage.removeItem('chat_token'); location.href = loginHref(); }
                         else toast(res.error);
                     }
-                }).catch(function () { toast('无法连接服务器'); });
+                }).catch(function () { toast(T('无法连接服务器')); });
             });
         }
     }
@@ -283,7 +286,7 @@
             els.replySend.addEventListener('click', function () {
                 if (!token()) { location.href = loginHref(); return; }
                 var text = els.replyInput ? els.replyInput.value.trim() : '';
-                if (!text) { toast('评论内容不能为空'); return; }
+                if (!text) { toast(T('评论内容不能为空')); return; }
                 els.replySend.disabled = true;
                 apiPost('/api/resource_reply', { token: token(), id: current.id, text: text }).then(function (res) {
                     els.replySend.disabled = false;
@@ -292,22 +295,22 @@
                         if (els.replyInput) els.replyInput.value = '';
                         renderReplies();
                     } else {
-                        toast((res && res.error) || '评论失败');
+                        toast((res && res.error) || T('评论失败'));
                     }
-                }).catch(function () { els.replySend.disabled = false; toast('无法连接服务器'); });
+                }).catch(function () { els.replySend.disabled = false; toast(T('无法连接服务器')); });
             });
         }
         if (els.replyList) {
             els.replyList.addEventListener('click', function (e) {
                 var btn = e.target.closest('[data-del]');
                 if (!btn) return;
-                if (!confirm('确定删除这条评论吗？')) return;
+                if (!confirm(T('确定删除这条评论吗？'))) return;
                 apiPost('/api/resource_reply_del', { token: token(), id: current.id, rid: btn.getAttribute('data-del') }).then(function (res) {
                     if (res && res.ok) {
                         current.replies = res.replies || [];
                         renderReplies();
                     } else {
-                        toast((res && res.error) || '删除失败');
+                        toast((res && res.error) || T('删除失败'));
                     }
                 }).catch(function () {});
             });
