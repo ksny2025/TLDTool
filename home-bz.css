@@ -2566,3 +2566,172 @@ html[data-theme] .bz-home .bz-header .music-ring {
         font-size: 12px;
     }
 }
+
+/* ===================================================================
+   动效：入场、悬停、切换
+   入场统一用 backwards：延迟期间先藏着，播完把样式交还给普通规则，
+   这样卡片原本的 hover transform 不会被动画终态顶掉。
+   =================================================================== */
+@keyframes bzRise {
+    from { opacity: 0; transform: translate3d(0, 16px, 0); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes bzFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes bzImgIn {
+    from { opacity: 0; transform: scale(1.06); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bzBump {
+    0% { transform: none; }
+    38% { transform: translateY(-3px) scale(1.07); }
+    100% { transform: none; }
+}
+
+/* 首屏文案逐行升起 */
+html[data-theme] .bz-home .bz-hero-copy > * {
+    animation: bzRise .55s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-hero-copy > *:nth-child(2) { animation-delay: .06s; }
+html[data-theme] .bz-home .bz-hero-copy > *:nth-child(3) { animation-delay: .12s; }
+html[data-theme] .bz-home .bz-hero-copy > *:nth-child(4) { animation-delay: .18s; }
+html[data-theme] .bz-home .bz-hero-copy > *:nth-child(5) { animation-delay: .24s; }
+
+/* 右侧统计格，一格接一格亮起来 */
+html[data-theme] .bz-home .bz-hero-stat {
+    animation: bzFadeIn .5s ease backwards;
+}
+
+html[data-theme] .bz-home .bz-hero-stat:nth-child(2) { animation-delay: .1s; }
+html[data-theme] .bz-home .bz-hero-stat:nth-child(3) { animation-delay: .2s; }
+
+/* 快捷入口 */
+html[data-theme] .bz-home .bz-quick a {
+    animation: bzRise .5s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-quick a:nth-child(2) { animation-delay: .06s; }
+html[data-theme] .bz-home .bz-quick a:nth-child(3) { animation-delay: .12s; }
+html[data-theme] .bz-home .bz-quick a:nth-child(4) { animation-delay: .18s; }
+
+/* 主体两栏整体淡入，别跟上面的逐个动效抢戏 */
+html[data-theme] .bz-home .bz-mainwrap {
+    animation: bzFadeIn .55s ease .12s backwards;
+}
+
+/* 资源网格：卡片依次浮现（.rising 那条旧规则带 !important，这里要盖过去） */
+html[data-theme] .bz-home .bz-grid > * {
+    animation: bzFade .45s cubic-bezier(.22, .9, .3, 1) backwards !important;
+}
+
+html[data-theme] .bz-home .bz-grid > *:nth-child(2) { animation-delay: .04s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(3) { animation-delay: .08s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(4) { animation-delay: .12s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(5) { animation-delay: .16s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(6) { animation-delay: .2s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(7) { animation-delay: .24s !important; }
+html[data-theme] .bz-home .bz-grid > *:nth-child(8) { animation-delay: .28s !important; }
+
+/* 区块标题与侧栏小面板 */
+html[data-theme] .bz-home .bz-block,
+html[data-theme] .bz-home .bz-catheader,
+html[data-theme] .bz-home .bz-panel {
+    animation: bzRise .5s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-right .bz-block:nth-child(2) { animation-delay: .07s; }
+html[data-theme] .bz-home .bz-right .bz-block:nth-child(3) { animation-delay: .14s; }
+
+/* 封面图淡入，图片从略放大落到位 */
+html[data-theme] .bz-home .software-img img,
+html[data-theme] .bz-home .bz-short-img img,
+html[data-theme] .bz-home .bz-top-img img,
+html[data-theme] .bz-home .bz-pinned-track img {
+    animation: bzImgIn .55s cubic-bezier(.2, .7, .3, 1) backwards;
+}
+
+/* 数字变化时轻轻跳一下（浏览量、下载量会定时刷新） */
+html[data-theme] .bz-home .is-bump {
+    animation: bzBump .42s cubic-bezier(.3, .8, .4, 1);
+    display: inline-block;
+}
+
+/* 轮播换标签时，新面板淡进来 */
+html[data-theme] .bz-home .bz-carou-panel:not([hidden]) {
+    animation: bzFadeIn .3s ease backwards;
+}
+
+/* 分类面板逐项落下 */
+html[data-theme] .bz-home .bz-mega.is-open .bz-mega-grid a {
+    animation: bzRise .28s ease backwards;
+}
+
+html[data-theme] .bz-home .bz-mega.is-open .bz-mega-grid a:nth-child(n+5) { animation-delay: .04s; }
+html[data-theme] .bz-home .bz-mega.is-open .bz-mega-grid a:nth-child(n+9) { animation-delay: .08s; }
+
+/* 按钮：悬停轻抬，按下去有一点回弹 */
+html[data-theme] .bz-home .bz-btn,
+html[data-theme] .bz-home .bz-login,
+html[data-theme] .bz-home .bz-search button,
+html[data-theme] .bz-home .bz-nav-cta,
+html[data-theme] .bz-home .dl-upload-btn,
+html[data-theme] .bz-home .bz-icon-btn,
+html[data-theme] .bz-home .bz-pager-btn,
+html[data-theme] .bz-home .bz-pager-nav {
+    transition: transform .16s ease, filter .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+html[data-theme] .bz-home .bz-pager-btn:not(.is-active):hover,
+html[data-theme] .bz-home .bz-pager-nav:hover {
+    transform: translateY(-1px);
+}
+
+html[data-theme] .bz-home .bz-btn:active,
+html[data-theme] .bz-home .bz-login:active,
+html[data-theme] .bz-home .bz-search button:active,
+html[data-theme] .bz-home .dl-upload-btn:active,
+html[data-theme] .bz-home .bz-icon-btn:active,
+html[data-theme] .bz-home .bz-pager-btn:active {
+    transform: translateY(0) scale(.97) !important;
+}
+
+/* 顶栏在滚动后压一层淡阴影，让内容从下面穿过去时有界限 */
+html[data-theme] .bz-home .sidebar {
+    transition: box-shadow .25s ease, background-color .25s ease;
+}
+
+html[data-theme] .bz-home .sidebar.is-scrolled {
+    box-shadow: 0 12px 26px -20px rgba(0, 0, 0, .55) !important;
+}
+
+/* 深浅色切换时，大面积底色不要硬切 */
+html[data-theme] .bz-home,
+html[data-theme] .bz-home .sidebar,
+html[data-theme] .bz-home .bz-panel,
+html[data-theme] .bz-home .bz-block,
+html[data-theme] .bz-home .bz-hero,
+html[data-theme] .bz-home .software-card,
+html[data-theme] .bz-home .bz-short-img {
+    transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+}
+
+/* 系统里设置了"减少动态效果"就全部关掉 */
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] .bz-home *,
+    html[data-theme] .bz-home *::before,
+    html[data-theme] .bz-home *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+    }
+
+    /* 卡片入场那条旧规则带 !important，这里补一条同特异的把它也停掉 */
+    html[data-theme] .bz-home .bz-grid > * {
+        animation: none !important;
+    }
+}

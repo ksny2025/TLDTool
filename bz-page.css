@@ -4299,3 +4299,82 @@ html[data-theme] .bz-home .sys-empty {
         font-size: 14px;
     }
 }
+
+/* ===================================================================
+   内页动效
+   资源卡本身在文件上半部分被锁了 opacity / transform，
+   所以入场交给封面和信息区两个子块，不去动那条基础规则。
+   =================================================================== */
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card > .software-info {
+    animation: bzRise .45s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(2) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(2) > .software-info { animation-delay: .04s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(3) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(3) > .software-info { animation-delay: .08s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(4) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(4) > .software-info { animation-delay: .12s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(5) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(5) > .software-info { animation-delay: .16s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(6) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(6) > .software-info { animation-delay: .2s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(7) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(7) > .software-info { animation-delay: .24s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(8) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(8) > .software-info { animation-delay: .28s; }
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(9) > .software-img,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:nth-child(9) > .software-info { animation-delay: .32s; }
+
+/* 详情页：封面先落位，右侧信息跟着升上来 */
+html[data-theme] .bz-home .bz-dcover {
+    animation: bzRise .5s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-dcover img {
+    animation: bzImgIn .6s cubic-bezier(.2, .7, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-dinfo > * {
+    animation: bzRise .5s cubic-bezier(.22, .9, .3, 1) backwards;
+}
+
+html[data-theme] .bz-home .bz-dinfo > *:nth-child(2) { animation-delay: .06s; }
+html[data-theme] .bz-home .bz-dinfo > *:nth-child(3) { animation-delay: .12s; }
+html[data-theme] .bz-home .bz-dinfo > *:nth-child(4) { animation-delay: .18s; }
+html[data-theme] .bz-home .bz-dinfo > *:nth-child(5) { animation-delay: .24s; }
+
+/* 内页分页按钮：悬停轻抬，按下去回弹 */
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button,
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager a {
+    transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button:hover,
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager a:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -12px rgba(0, 0, 0, .6);
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button:active {
+    transform: translateY(0) scale(.96);
+}
+
+/* 搜索框聚焦时，放大镜图标轻轻亮一下 */
+html[data-theme] .bz-home .dl-search:focus-within .dl-search-icon,
+html[data-theme] .bz-home .bz-search:focus-within svg {
+    transform: scale(1.1);
+}
+
+html[data-theme] .bz-home .dl-search-icon,
+html[data-theme] .bz-home .bz-search svg {
+    transition: transform .2s ease, color .2s ease;
+}

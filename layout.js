@@ -212,6 +212,18 @@
     }
     if (navMenu) navMenu.addEventListener('scroll', paintNavFade, { passive: true });
     paintNavFade();
+
+    // 页面往下滚一点，顶栏加一道阴影，内容和顶栏之间有个分界
+    var scrollShadowOn = null;
+    function paintScrollShadow() {
+        var y = window.pageYOffset || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
+        var on = y > 6;
+        if (on === scrollShadowOn) return;
+        scrollShadowOn = on;
+        aside.classList.toggle('is-scrolled', on);
+    }
+    window.addEventListener('scroll', paintScrollShadow, { passive: true });
+    paintScrollShadow();
     if (themeBtn) {
         themeBtn.addEventListener('click', function () {
             var next = currentTheme() === 'light' ? 'dark' : 'light';

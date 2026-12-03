@@ -3921,20 +3921,35 @@
     var statOnline = document.getElementById('statOnline');
     var statDownloads = document.getElementById('statDownloads');
 
+    // 数字变了轻轻跳一下，页面加载后的第一次填充也算
+    function bump(el) {
+        if (!el) return;
+        el.classList.remove('is-bump');
+        void el.offsetWidth;
+        el.classList.add('is-bump');
+    }
+
+    function setStat(el, v) {
+        if (!el) return;
+        var next = String(v);
+        if (el.textContent === next) return;
+        el.textContent = next;
+        bump(el);
+    }
+
     function updateAll(res) {
         if (!res || !res.ok) return;
-        if (statTotal) statTotal.textContent = res.total_pv;
-        if (statToday) statToday.textContent = res.today_pv;
-        if (statOnline) statOnline.textContent = res.online;
+        setStat(statTotal, res.total_pv);
+        setStat(statToday, res.today_pv);
+        setStat(statOnline, res.online);
         var downloads = res.downloads || {};
         if (statDownloads) {
             var dlSum = 0;
             for (var k in downloads) {
                 if (Object.prototype.hasOwnProperty.call(downloads, k)) dlSum += Number(downloads[k]) || 0;
             }
-            statDownloads.textContent = dlSum;
-            var heroDl = document.getElementById('heroStatDl');
-            if (heroDl) heroDl.textContent = dlSum;
+            setStat(statDownloads, dlSum);
+            setStat(document.getElementById('heroStatDl'), dlSum);
         }
         document.querySelectorAll('.dl-count').forEach(function(span) {
             var n = downloads[span.getAttribute('data-soft')] || 0;
