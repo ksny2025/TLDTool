@@ -140,6 +140,7 @@
                             if (res.username) localStorage.setItem('chat_username', res.username);
                             localStorage.setItem('chat_admin', res.is_admin ? '1' : '0');
                         } catch (e) {}
+                        try { window.dispatchEvent(new Event('authchange')); } catch (e) {}
                         return;
                     }
                     try {

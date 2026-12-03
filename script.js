@@ -4279,6 +4279,23 @@
     var panel = document.getElementById('sysPanel');
     if (!panel) return;
 
+    function token() {
+        try { return localStorage.getItem('chat_token') || ''; } catch (e) { return ''; }
+    }
+    function isAdmin() {
+        try { return localStorage.getItem('chat_admin') === '1'; } catch (e) { return false; }
+    }
+
+    // 服务器信息只对管理员开放：游客连面板都不渲染，也不发请求
+    if (!isAdmin() || !token()) {
+        panel.hidden = true;
+        window.addEventListener('authchange', function () {
+            if (isAdmin() && token()) location.reload();
+        });
+        return;
+    }
+    panel.hidden = false;
+
     var live = document.getElementById('sysLive');
     var metrics = document.getElementById('sysMetrics');
     var diskBox = document.getElementById('sysDisks');
@@ -4429,13 +4446,23 @@
         busy = true;
         var req;
         try {
-            req = fetch('/api/sysinfo', { cache: 'no-store' });
+            req = fetch('/api/sysinfo', {
+                cache: 'no-store',
+                headers: { 'Authorization': 'Bearer ' + token() }
+            });
         } catch (e) {
             busy = false;
             fail();
             return;
         }
         req.then(function (r) {
+            // 令牌过期或被降权后，面板直接收起来
+            if (r && r.status === 403) {
+                panel.hidden = true;
+                clearInterval(timer);
+                timer = null;
+                throw new Error('forbidden');
+            }
             if (!r || !r.ok) throw new Error('bad status');
             return r.json();
         }).then(function (d) {
