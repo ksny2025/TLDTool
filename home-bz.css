@@ -2156,6 +2156,7 @@ html[data-theme] .bz-home .bz-header .music-ring {
     }
 
     html[data-theme] .bz-home .bz-login {
+        display: inline-flex;
         height: 32px;
         padding: 0 11px;
         font-size: 12.5px;
@@ -2171,6 +2172,15 @@ html[data-theme] .bz-home .bz-header .music-ring {
 
     html[data-theme] .bz-home .bz-search input {
         font-size: 13px;
+    }
+
+    /* 搜索按钮在 640 断点被藏了，两行布局有位置，放回来 */
+    html[data-theme] .bz-home .bz-search button {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 14px;
+        font-size: 12.5px;
     }
 
     /* ---- 导航：整行横滑，分类浏览与上传跟在后面 ---- */
@@ -2189,6 +2199,12 @@ html[data-theme] .bz-home .bz-header .music-ring {
 
     html[data-theme] .bz-home .bz-navmenu::-webkit-scrollbar {
         display: none;
+    }
+
+    /* 右侧还有未显示的导航时，边缘渐隐提示可以滑 */
+    html[data-theme] .bz-home .bz-navmenu.can-scroll:not(.at-end) {
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+        mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
     }
 
     html[data-theme] .bz-home .bz-catmenu {
@@ -2324,9 +2340,11 @@ html[data-theme] .bz-home .bz-header .music-ring {
     html[data-theme] .bz-home .bz-hero-actions .bz-btn {
         flex: 1 1 0;
         min-width: 0;
-        height: 42px;
-        padding: 0 8px;
+        min-height: 42px;
+        height: auto;
+        padding: 7px 8px;
         font-size: 12.5px;
+        line-height: 1.25;
         gap: 5px;
     }
 

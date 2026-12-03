@@ -195,11 +195,23 @@
     }
     function syncTopbarHeight() {
         rootEl.style.setProperty('--topbar-h', aside.offsetHeight + 'px');
+        paintNavFade();
     }
     paintTheme();
     syncTopbarHeight();
     window.addEventListener('resize', syncTopbarHeight);
     window.addEventListener('load', syncTopbarHeight);
+
+    // 手机端导航是横向滚动的：右侧还有内容时给一层渐隐，暗示可以滑
+    var navMenu = aside.querySelector('.bz-navmenu');
+    function paintNavFade() {
+        if (!navMenu) return;
+        var more = navMenu.scrollWidth - navMenu.clientWidth;
+        navMenu.classList.toggle('can-scroll', more > 4);
+        navMenu.classList.toggle('at-end', more > 4 && navMenu.scrollLeft >= more - 4);
+    }
+    if (navMenu) navMenu.addEventListener('scroll', paintNavFade, { passive: true });
+    paintNavFade();
     if (themeBtn) {
         themeBtn.addEventListener('click', function () {
             var next = currentTheme() === 'light' ? 'dark' : 'light';
