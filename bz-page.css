@@ -3348,7 +3348,19 @@ html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager a {
     border-radius: 50% !important;
     background: var(--bz-card) !important;
     color: var(--bz-ink-2) !important;
+    font-size: 12.5px;
+    white-space: nowrap;
     box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .55);
+}
+
+/* 上一页 / 下一页是文字按钮，不能套 34px 圆，否则三个字被挤成一字一行 */
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button[data-page="prev"],
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button[data-page="next"] {
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 13px !important;
+    border-radius: 17px !important;
 }
 
 html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager .active,
