@@ -3174,3 +3174,311 @@ html[data-theme] .bz-home .change-pwd-form {
         max-width: 88%;
     }
 }
+
+/* ================================================================
+   资源库竖排卡片 → 两列横卡（参照 mfyx 那套版式）
+   ================================================================ */
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
+    display: flex !important;
+    align-items: stretch;
+    min-height: 148px;
+    background: var(--bz-card) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--bz-shadow) !important;
+    overflow: hidden !important;
+    transition: transform .2s, box-shadow .2s;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 18px 26px -8px rgba(0, 0, 0, .12) !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+    flex: 0 0 178px !important;
+    width: 178px !important;
+    min-height: 148px;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    background: var(--bz-soft) !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover .software-img {
+    box-shadow: none;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-info {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px 15px 11px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-cat {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color: var(--bz-ink-3) !important;
+    font-size: 11.5px !important;
+    font-weight: 500;
+    letter-spacing: 0;
+    backdrop-filter: none;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-cat::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: 2px solid var(--bz-green);
+    border-radius: 50%;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-name {
+    margin-top: 6px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.45;
+    -webkit-line-clamp: 1 !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-desc {
+    display: -webkit-box !important;
+    margin: 5px 0 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--bz-ink-3) !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-meta {
+    display: block !important;
+    margin: auto 0 0 !important;
+    padding-top: 9px;
+    font-size: 11.5px;
+    color: var(--bz-ink-3) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
+    margin-top: 7px !important;
+}
+
+/* 窄屏下横卡改单列，封面收窄 */
+@media (max-width: 900px) {
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+        flex: 0 0 140px !important;
+        width: 140px !important;
+        min-height: 140px;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-card {
+        min-height: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+        flex: 0 0 104px !important;
+        width: 104px !important;
+        min-height: 128px;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-desc {
+        -webkit-line-clamp: 1;
+    }
+
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-meta {
+        display: none !important;
+    }
+}
+
+/* 圆形分页 */
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager {
+    gap: 8px !important;
+    margin: 20px 0 4px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager button,
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager a {
+    min-width: 34px;
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: var(--bz-card) !important;
+    color: var(--bz-ink-2) !important;
+    box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .55);
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager .active,
+html[data-theme] .bz-home .bz-lib.bz-lib .dl-pager [aria-current="page"] {
+    background: var(--bz-green) !important;
+    color: #fff !important;
+}
+
+/* ================================================================
+   我的：左资料卡 + 右内容
+   ================================================================ */
+.bz-home .bz-profile-grid {
+    display: grid;
+    grid-template-columns: 286px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.bz-home .bz-profile-main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.bz-home .bz-profile-side {
+    margin-bottom: 0 !important;
+}
+
+.bz-home .bz-profile-grid.is-guest {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+}
+
+html[data-theme] .bz-home .bz-profile-side .profile-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 11px;
+    padding: 26px 20px 20px;
+}
+
+html[data-theme] .bz-home .bz-profile-side .profile-avatar .avatar-lg {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    font-size: 30px;
+}
+
+html[data-theme] .bz-home .bz-profile-side .profile-id {
+    width: 100%;
+}
+
+html[data-theme] .bz-home .bz-profile-side .profile-actions {
+    width: 100%;
+    justify-content: center;
+}
+
+html[data-theme] .bz-home .bz-profile-side .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html[data-theme] .bz-home .bz-profile-main .download-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 1000px) {
+    .bz-home .bz-profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-head {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        padding: 18px 16px 14px;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-actions {
+        width: auto;
+    }
+
+    html[data-theme] .bz-home .bz-profile-side .profile-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    html[data-theme] .bz-home .bz-profile-main .download-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 760px) {
+    html[data-theme] .bz-home .bz-profile-main .download-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* ================================================================
+   聊天室：气泡 → 论坛楼层
+   ================================================================ */
+html[data-theme] .bz-home .chat-messages {
+    gap: 0 !important;
+    padding: 6px 4px !important;
+    background: var(--bz-card) !important;
+}
+
+html[data-theme] .bz-home .chat-msg {
+    max-width: 100% !important;
+    align-self: stretch !important;
+    padding: 12px 6px 13px;
+    border-bottom: 1px dashed var(--bz-line);
+}
+
+html[data-theme] .bz-home .chat-msg:last-child {
+    border-bottom: 0;
+}
+
+html[data-theme] .bz-home .chat-msg.mine {
+    margin: 3px 0;
+    padding: 12px 10px 13px;
+    border-radius: 8px;
+    border-bottom: 0;
+    background: rgba(99, 184, 20, .06) !important;
+}
+
+html[data-theme] .bz-home .chat-msg.mine .chat-msg-meta {
+    justify-content: flex-start;
+}
+
+html[data-theme] .bz-home .chat-msg-bubble,
+html[data-theme] .bz-home .chat-msg.mine .chat-msg-bubble {
+    display: block !important;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 0 0 0 32px !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--bz-ink-2) !important;
+    font-size: 13.5px;
+    line-height: 1.75;
+}
+
+html[data-theme] .bz-home .chat-msg.mine .chat-msg-bubble {
+    color: var(--bz-ink) !important;
+}
+
+html[data-theme] .bz-home .chat-msg-meta .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+}

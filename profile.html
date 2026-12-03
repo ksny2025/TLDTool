@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=4">
-    <link rel="stylesheet" href="bz-page.css?v=8">
+    <link rel="stylesheet" href="bz-page.css?v=11">
 </head>
 <body data-nav="profile" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
@@ -34,36 +34,40 @@
                     <a href="index.html">主页</a><span class="sep">/</span><span>我的</span>
                 </nav>
                 <div class="bz-headcat"><h1>我的</h1><span class="bz-sub">收藏、点赞、上传与回复</span></div>
-                <div class="card-pane" id="profileCard"></div>
-                <div class="card-pane" id="profileManagePane" style="display:none;">
-                    <div class="pm-head">
-                        <div class="pm-title">账号管理</div>
-                        <button type="button" class="pm-close" data-pact="manage-close">✕</button>
-                    </div>
-                    <div class="pm-avatar-row">
-                        <span class="avatar avatar-lg avatar-letter" id="pmAvatar">?</span>
-                        <div class="avatar-side">
-                            <label class="code-btn avatar-upload-btn" for="pmAvatarInput">上传头像</label>
-                            <input type="file" id="pmAvatarInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;">
-                            <div class="account-stats" id="pmAccountStats"></div>
-                        </div>
-                    </div>
-                    <div class="auth-error" id="pmAvatarMsg"></div>
-                    <div class="pm-sub">修改密码</div>
-                    <form class="auth-form change-pwd-form" id="pmChangePwdForm">
-                        <input type="password" id="pmOldPwd" placeholder="当前密码" required autocomplete="current-password">
-                        <input type="password" id="pmNewPwd" placeholder="新密码（至少6位）" minlength="6" required autocomplete="new-password">
-                        <button type="submit" class="auth-submit">确认修改</button>
-                        <div class="auth-error" id="pmPwdError"></div>
-                    </form>
-                </div>
-                <div class="card-pane" id="profileListCard" style="display:none;">
-                    <div class="dl-tabs" id="profileTabs"></div>
-                    <div class="download-grid" id="profileGrid"></div>
-                    <div class="profile-empty" id="profileEmpty" style="display:none;">
-                        <div class="dl-empty-title" id="profileEmptyTitle"></div>
-                        <div class="dl-empty-sub" id="profileEmptySub"></div>
-                        <button type="button" class="f-btn" id="profileGoLibrary">去资源库逛逛</button>
+                <div class="bz-profile-grid">
+                    <section class="card-pane bz-panel bz-profile-side" id="profileCard"></section>
+                    <div class="bz-profile-main">
+                        <section class="card-pane bz-panel" id="profileManagePane" style="display:none;">
+                            <div class="pm-head">
+                                <div class="pm-title">账号管理</div>
+                                <button type="button" class="pm-close" data-pact="manage-close">✕</button>
+                            </div>
+                            <div class="pm-avatar-row">
+                                <span class="avatar avatar-lg avatar-letter" id="pmAvatar">?</span>
+                                <div class="avatar-side">
+                                    <label class="code-btn avatar-upload-btn" for="pmAvatarInput">上传头像</label>
+                                    <input type="file" id="pmAvatarInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;">
+                                    <div class="account-stats" id="pmAccountStats"></div>
+                                </div>
+                            </div>
+                            <div class="auth-error" id="pmAvatarMsg"></div>
+                            <div class="pm-sub">修改密码</div>
+                            <form class="auth-form change-pwd-form" id="pmChangePwdForm">
+                                <input type="password" id="pmOldPwd" placeholder="当前密码" required autocomplete="current-password">
+                                <input type="password" id="pmNewPwd" placeholder="新密码（至少6位）" minlength="6" required autocomplete="new-password">
+                                <button type="submit" class="auth-submit">确认修改</button>
+                                <div class="auth-error" id="pmPwdError"></div>
+                            </form>
+                        </section>
+                        <section class="card-pane bz-panel" id="profileListCard" style="display:none;">
+                            <div class="dl-tabs" id="profileTabs"></div>
+                            <div class="download-grid" id="profileGrid"></div>
+                            <div class="profile-empty" id="profileEmpty" style="display:none;">
+                                <div class="dl-empty-title" id="profileEmptyTitle"></div>
+                                <div class="dl-empty-sub" id="profileEmptySub"></div>
+                                <button type="button" class="f-btn" id="profileGoLibrary">去资源库逛逛</button>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -77,6 +81,6 @@
 
 <script src="detail-manifest.js"></script>
 <script src="layout.js?v=20261202a"></script>
-<script src="script.js?v=20261203a"></script>
+<script src="script.js?v=20261203b"></script>
 </body>
 </html>

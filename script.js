@@ -1671,6 +1671,7 @@
         if (!profilePage || !profileCard) return;
         var logged = !!getToken();
         if (!logged) {
+            if (profileCard.parentNode) profileCard.parentNode.classList.add('is-guest');
             profileCard.innerHTML = '<div class="profile-guest">' +
                 '<div class="profile-guest-icon">👤</div>' +
                 '<div class="profile-guest-title">' + T('登录后查看你的收藏、点赞和上传') + '</div>' +
@@ -1680,6 +1681,7 @@
             if (profileListCard) profileListCard.style.display = 'none';
             return;
         }
+        if (profileCard.parentNode) profileCard.parentNode.classList.remove('is-guest');
         if (profileListCard) profileListCard.style.display = '';
         var name = (profileMe && profileMe.username) || getUsername() || '?';
         var avatar = '';
