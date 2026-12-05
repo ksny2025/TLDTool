@@ -4380,18 +4380,48 @@
 
         var noTemp = (cpu.temp === null || cpu.temp === undefined);
         var temp = noTemp ? '—' : Number(cpu.temp).toFixed(1) + ' °C';
+        var tempTip = noTemp
+            ? ' title="未读到温度传感器"'
+            : (cpu.temp_source === 'lhm'
+                ? ' title="CPU 封装温度，采自 LibreHardwareMonitor"'
+                : (cpu.temp_source === 'board'
+                    ? ' title="主板 SuperIO 的 CPU 插座温度（该平台读不到 CPU 内部 DTS），比核心温度略低"'
+                    : ' title="读自主板 ACPI 传感器，空载时偏低，与 BIOS 里的核心温度有差距"'));
         var freq = '—';
         if (cpu.freq) {
             freq = cpu.freq >= 1000 ? (cpu.freq / 1000).toFixed(1) + ' GHz' : cpu.freq + ' MHz';
         }
+        var perCore = '—';
+        if (cpu.per_core && cpu.per_core.length) {
+            perCore = '<span style="display:inline-flex;gap:2px;align-items:flex-end;height:14px;vertical-align:middle">' +
+                cpu.per_core.map(function (p) {
+                    p = Math.max(0, Math.min(100, Number(p) || 0));
+                    var h = Math.max(2, Math.round(p * 0.14));
+                    var c = p >= 90 ? '#e5484d' : (p >= 70 ? '#f0a020' : '#3ecf8e');
+                    return '<i style="display:inline-block;width:3px;height:' + h + 'px;background:' + c + ';border-radius:1px"></i>';
+                }).join('') + '</span>';
+        }
+        var fans = d.fans || [];
+        var fanTxt = '—';
+        if (fans.length) {
+            var rpm = Math.max.apply(null, fans.map(function (f) { return Number(f.rpm) || 0; }));
+            var names = fans.map(function (f) { return esc(f.name || '风扇') + ' ' + f.rpm; }).join('，');
+            fanTxt = rpm + ' RPM';
+            fans = names;
+        }
+        var dio = d.disk_io || {};
         metrics.innerHTML =
             metric('处理器', esc(cpu.name || '—'), 'wide') +
-            metric('CPU 温度', temp, '', noTemp
-                ? ' title="主板未开放温度传感器"'
-                : ' title="读自主板 ACPI 传感器，空载时偏低，与 BIOS 里的核心温度有差距"') +
+            metric('CPU 温度', temp, '', tempTip) +
             metric('核心 / 线程', (cpu.cores || 0) + ' 核 ' + (cpu.threads || 0) + ' 线程') +
             metric('主频', freq) +
-            metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total)) +
+            metric('每核负载', perCore) +
+            metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total), '', ' title="可用 ' + fmtSize(mem.available) + '"') +
+            (d.board_temp !== null && d.board_temp !== undefined
+                ? metric('主板温度', Number(d.board_temp).toFixed(1) + ' °C') : '') +
+            (d.fans && d.fans.length
+                ? metric('风扇', fanTxt, '', ' title="' + fans + '"') : '') +
+            metric('磁盘读写', '↓ ' + fmtRate(dio.read) + '　↑ ' + fmtRate(dio.write)) +
             metric('已运行', fmtUptime(d.uptime)) +
             metric('开机时间', fmtClock(d.boot_time)) +
             metric('进程数', (d.procs || 0) + ' 个') +
@@ -4418,7 +4448,8 @@
             if (phys.length) {
                 physLine = '<div class="sys-disk-phys">' + phys.map(function (p) {
                     var kind = p.kind && p.kind !== '磁盘' ? ' · ' + p.kind : '';
-                    return esc(p.model || '硬盘') + ' · ' + fmtSize(p.total) + kind;
+                    var t = (p.temp !== null && p.temp !== undefined) ? ' · ' + Number(p.temp).toFixed(0) + ' °C' : '';
+                    return esc(p.model || '硬盘') + ' · ' + fmtSize(p.total) + kind + t;
                 }).join('<br>') + '</div>';
             }
             diskBox.innerHTML =
@@ -4483,14 +4514,14 @@
     }
 
     load();
-    timer = setInterval(load, 10000);
+    timer = setInterval(load, 5000);
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
             clearInterval(timer);
             timer = null;
         } else if (!timer) {
             load();
-            timer = setInterval(load, 10000);
+            timer = setInterval(load, 5000);
         }
     });
 })();
