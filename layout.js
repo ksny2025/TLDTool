@@ -637,6 +637,10 @@
         'CPU 温度': 'CPU temp',
         '核心 / 线程': 'Cores / threads',
         '主频': 'Clock',
+        '每核负载': 'Per-core load',
+        '主板温度': 'Motherboard temp',
+        '风扇': 'Fans',
+        '磁盘读写': 'Disk I/O',
         '已运行': 'Uptime',
         '开机时间': 'Booted',
         '进程数': 'Processes',
@@ -946,5 +950,108 @@
     window.addEventListener('load', function () {
         bindLangBtn();
         if (isEn()) window.__reapplyLang();
+    });
+})();
+
+/* ================================================================
+   IPv6 静默探测：能直连 v6.znine.fun 时，图片等静态资源改走 IPv6
+   探测失败就完全保持原样，不提示、不报错
+   ================================================================ */
+(function () {
+    var host = location.hostname || '';
+    if (!/(^|\.)znine\.fun$/i.test(host)) return;
+    if (/^(v6|api)\./i.test(host)) return;
+
+    var V6_BASE = 'https://v6.znine.fun:18081';
+    var KEY = 'znine-ipv6-ok';
+    var marking = false;
+
+    function toV6(u) {
+        if (!u) return u;
+        if (/^(data:|blob:|javascript:)/i.test(u)) return u;
+        if (u.indexOf(V6_BASE) === 0) return u;
+        var abs;
+        try { abs = new URL(u, location.href); } catch (e) { return u; }
+        if (abs.protocol !== 'https:') return u;
+        if (!/(^|\.)znine\.fun$/i.test(abs.hostname)) return u;
+        if (/^(v6|api)\./i.test(abs.hostname)) return u;
+        return V6_BASE + abs.pathname + abs.search;
+    }
+
+    function fixImg(img) {
+        var s = img.getAttribute('src');
+        var n = toV6(s);
+        if (n && n !== s) {
+            img.setAttribute('src', n);
+        }
+        var ss = img.getAttribute('srcset');
+        if (ss) {
+            var parts = ss.split(',').map(function (part) {
+                var seg = part.trim().split(/\s+/);
+                seg[0] = toV6(seg[0]);
+                return seg.join(' ');
+            });
+            img.setAttribute('srcset', parts.join(', '));
+        }
+    }
+
+    function fixAll(root) {
+        if (!root || !root.querySelectorAll) return;
+        var imgs = root.querySelectorAll('img');
+        for (var i = 0; i < imgs.length; i++) fixImg(imgs[i]);
+        var srcs = root.querySelectorAll('source[srcset]');
+        for (var j = 0; j < srcs.length; j++) {
+            var el = srcs[j];
+            el.setAttribute('srcset', el.getAttribute('srcset').split(',').map(function (part) {
+                var seg = part.trim().split(/\s+/);
+                seg[0] = toV6(seg[0]);
+                return seg.join(' ');
+            }).join(', '));
+        }
+    }
+
+    function activate() {
+        document.documentElement.setAttribute('data-ipv6', '1');
+        fixAll(document);
+        if (!window.MutationObserver) return;
+        var mo = new MutationObserver(function (list) {
+            if (marking) return;
+            marking = true;
+            try {
+                for (var i = 0; i < list.length; i++) {
+                    var nodes = list[i].addedNodes;
+                    for (var k = 0; k < nodes.length; k++) {
+                        var nd = nodes[k];
+                        if (nd.nodeType !== 1) continue;
+                        if (nd.tagName === 'IMG') fixImg(nd);
+                        fixAll(nd);
+                    }
+                }
+            } finally {
+                marking = false;
+            }
+        });
+        mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    var cached = null;
+    try { cached = sessionStorage.getItem(KEY); } catch (e) {}
+    if (cached === '1') { activate(); return; }
+    if (cached === '0') return;
+
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 1500);
+    fetch(V6_BASE + '/healthz?t=' + Date.now(), {
+        cache: 'no-store',
+        mode: 'cors',
+        signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+        clearTimeout(timer);
+        var ok = !!r && r.ok;
+        try { sessionStorage.setItem(KEY, ok ? '1' : '0'); } catch (e) {}
+        if (ok) activate();
+    }).catch(function () {
+        clearTimeout(timer);
+        try { sessionStorage.setItem(KEY, '0'); } catch (e) {}
     });
 })();
