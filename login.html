@@ -257,6 +257,17 @@
     var redirect = params.get('redirect') || '';
     var appName = params.get('app') || '';
     var initialMode = params.get('mode') || params.get('tab') || '';
+    // 网站里直接点登录时，登录成功后回到来时的页面（默认首页）
+    var next = params.get('next') || '';
+    if (!next) {
+        try {
+            var ref = new URL(document.referrer || '');
+            if (ref.origin === location.origin && ref.pathname.indexOf('login.html') < 0) {
+                next = ref.pathname + ref.search;
+            }
+        } catch (e) {}
+    }
+    next = next || 'index.html';
 
     if (appName) {
         var sub = document.getElementById('appName');
@@ -340,23 +351,29 @@
             return;
         }
 
-        if (window.opener) {
-            try { window.opener.postMessage({ type: 'tld-login', token: token, username: username }, '*'); } catch (e) {}
+        if (window.opener || appName) {
+            if (window.opener) {
+                try { window.opener.postMessage({ type: 'tld-login', token: token, username: username }, '*'); } catch (e) {}
+            }
+
+            document.querySelector('.tabs').style.display = 'none';
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'none';
+            document.querySelector('.foot').style.display = 'none';
+
+            document.getElementById('doneTitle').textContent = kind === 'register' ? '注册成功' : '登录成功';
+            document.getElementById('doneHint').textContent = kind === 'register'
+                ? '账号已创建。回到软件，用上面的邮箱和刚才设置的密码登录即可。'
+                : '已登录。回到软件即可继续使用。';
+            document.getElementById('doneEmail').textContent = email;
+            document.getElementById('doneUser').textContent = username || '-';
+            document.getElementById('doneBox').classList.add('show');
+            window.__tldToken = token;
+            return;
         }
 
-        document.querySelector('.tabs').style.display = 'none';
-        loginForm.style.display = 'none';
-        registerForm.style.display = 'none';
-        document.querySelector('.foot').style.display = 'none';
-
-        document.getElementById('doneTitle').textContent = kind === 'register' ? '注册成功' : '登录成功';
-        document.getElementById('doneHint').textContent = kind === 'register'
-            ? '账号已创建。回到软件，用上面的邮箱和刚才设置的密码登录即可。'
-            : '已登录。回到软件即可继续使用。';
-        document.getElementById('doneEmail').textContent = email;
-        document.getElementById('doneUser').textContent = username || '-';
-        document.getElementById('doneBox').classList.add('show');
-        window.__tldToken = token;
+        // 网站内直接登录：不在页面上停留，直接回来源页/首页
+        location.replace(next);
     }
 
     loginForm.addEventListener('submit', function (e) {
@@ -459,6 +476,6 @@
     });
 })();
 </script>
-<script src="layout.js?v=20261203g"></script>
+<script src="layout.js?v=20261205b"></script>
 </body>
 </html>
