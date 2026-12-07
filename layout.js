@@ -964,7 +964,16 @@
 
     var V6_BASE = 'https://v6.znine.fun:18081';
     var KEY = 'znine-ipv6-ok';
+    var MAX_FAIL = 3;        // 累计这么多张图加载失败，就整体退回原地址
+    var IMG_TIMEOUT = 8000;  // 单张图超过这么久没加载完也算失败
     var marking = false;
+    var active = false;
+    var fails = 0;
+    var mo = null;
+
+    function isV6(u) {
+        return !!u && u.indexOf(V6_BASE + '/') === 0;
+    }
 
     function toV6(u) {
         if (!u) return u;
@@ -978,44 +987,118 @@
         return V6_BASE + abs.pathname + abs.search;
     }
 
-    function fixImg(img) {
-        var s = img.getAttribute('src');
-        var n = toV6(s);
-        if (n && n !== s) {
-            img.setAttribute('src', n);
+    // 单张图失败：立刻换回原地址，不留下破图
+    function fallback(img) {
+        if (img.getAttribute('data-v6-watch') !== '1') return;
+        img.removeAttribute('data-v6-watch');
+        img.setAttribute('data-v6-skip', '1');
+        var orig = img.getAttribute('data-v6-orig');
+        var oss = img.getAttribute('data-v6-orig-srcset');
+        if (orig !== null) {
+            img.removeAttribute('data-v6-orig');
+            img.setAttribute('src', orig);
+        } else if (isV6(img.getAttribute('src'))) {
+            img.setAttribute('src', 'https://znine.fun' + img.getAttribute('src').slice(V6_BASE.length));
         }
-        var ss = img.getAttribute('srcset');
+        if (oss !== null) {
+            img.removeAttribute('data-v6-orig-srcset');
+            if (oss) img.setAttribute('srcset', oss);
+            else img.removeAttribute('srcset');
+        }
+        if (!active) return;
+        fails++;
+        if (fails >= MAX_FAIL) deactivate();
+    }
+
+    // 网络中断时 img 往往既不报错也不完成，用超时兜一层（懒加载图交给 error 事件）
+    function trackLoad(img) {
+        if ((img.getAttribute('loading') || '').toLowerCase() === 'lazy') return;
+        setTimeout(function () {
+            if (!active) return;
+            if (img.getAttribute('data-v6-watch') !== '1') return;
+            if (img.complete && img.naturalWidth > 0) return;
+            fallback(img);
+        }, IMG_TIMEOUT);
+    }
+
+    function fixImg(img) {
+        if (!active) return;
+        if (img.getAttribute('data-v6-skip') === '1') return;
+        if (img.getAttribute('data-v6-watch') === '1') return;
+        var s = img.getAttribute('src') || '';
+        var n = toV6(s);
+        var ss = img.getAttribute('srcset') || '';
+        var changed = false;
+        if (s && n !== s) {
+            img.setAttribute('data-v6-orig', s);
+            img.setAttribute('src', n);
+            changed = true;
+        }
         if (ss) {
             var parts = ss.split(',').map(function (part) {
                 var seg = part.trim().split(/\s+/);
-                seg[0] = toV6(seg[0]);
+                var v = toV6(seg[0]);
+                if (v !== seg[0]) changed = true;
+                seg[0] = v;
                 return seg.join(' ');
             });
-            img.setAttribute('srcset', parts.join(', '));
+            if (changed) {
+                img.setAttribute('data-v6-orig-srcset', ss);
+                img.setAttribute('srcset', parts.join(', '));
+            }
         }
+        if (!changed) return;
+        img.setAttribute('data-v6-watch', '1');
+        trackLoad(img);
     }
 
     function fixAll(root) {
-        if (!root || !root.querySelectorAll) return;
+        if (!active || !root || !root.querySelectorAll) return;
         var imgs = root.querySelectorAll('img');
         for (var i = 0; i < imgs.length; i++) fixImg(imgs[i]);
         var srcs = root.querySelectorAll('source[srcset]');
         for (var j = 0; j < srcs.length; j++) {
             var el = srcs[j];
-            el.setAttribute('srcset', el.getAttribute('srcset').split(',').map(function (part) {
+            if (el.getAttribute('data-v6-orig-srcset') !== null) continue;
+            var orig = el.getAttribute('srcset');
+            var joined = orig.split(',').map(function (part) {
                 var seg = part.trim().split(/\s+/);
                 seg[0] = toV6(seg[0]);
                 return seg.join(' ');
-            }).join(', '));
+            }).join(', ');
+            if (joined !== orig) {
+                el.setAttribute('data-v6-orig-srcset', orig);
+                el.setAttribute('srcset', joined);
+            }
+        }
+    }
+
+    function deactivate() {
+        active = false;
+        fails = 0;
+        document.documentElement.removeAttribute('data-ipv6');
+        try { sessionStorage.setItem(KEY, '0'); } catch (e) {}
+        if (mo) {
+            try { mo.disconnect(); } catch (e) {}
+            mo = null;
+        }
+        var imgs = document.querySelectorAll('img[data-v6-watch]');
+        for (var i = 0; i < imgs.length; i++) fallback(imgs[i]);
+        var srcs = document.querySelectorAll('source[data-v6-orig-srcset]');
+        for (var j = 0; j < srcs.length; j++) {
+            var el = srcs[j];
+            el.setAttribute('srcset', el.getAttribute('data-v6-orig-srcset'));
+            el.removeAttribute('data-v6-orig-srcset');
         }
     }
 
     function activate() {
+        active = true;
         document.documentElement.setAttribute('data-ipv6', '1');
         fixAll(document);
         if (!window.MutationObserver) return;
-        var mo = new MutationObserver(function (list) {
-            if (marking) return;
+        mo = new MutationObserver(function (list) {
+            if (marking || !active) return;
             marking = true;
             try {
                 for (var i = 0; i < list.length; i++) {
@@ -1034,9 +1117,34 @@
         mo.observe(document.documentElement, { childList: true, subtree: true });
     }
 
+    // 图片加载失败（404/连接被拒/中途掉线）时静默回退
+    document.addEventListener('error', function (e) {
+        var t = e.target;
+        if (!active || !t || t.tagName !== 'IMG') return;
+        if (!isV6(t.getAttribute('src'))) return;
+        fallback(t);
+    }, true);
+
     var cached = null;
     try { cached = sessionStorage.getItem(KEY); } catch (e) {}
-    if (cached === '1') { activate(); return; }
+    if (cached === '1') {
+        activate();
+        // 同一会话里网络可能已经变了（比如切了 Wi-Fi），后台再确认一次，失败就整体回退
+        var c2 = window.AbortController ? new AbortController() : null;
+        var t2 = setTimeout(function () { if (c2) c2.abort(); }, 2500);
+        fetch(V6_BASE + '/healthz?t=' + Date.now(), {
+            cache: 'no-store',
+            mode: 'cors',
+            signal: c2 ? c2.signal : undefined
+        }).then(function (r) {
+            clearTimeout(t2);
+            if (!r || !r.ok) deactivate();
+        }).catch(function () {
+            clearTimeout(t2);
+            deactivate();
+        });
+        return;
+    }
     if (cached === '0') return;
 
     var ctrl = window.AbortController ? new AbortController() : null;
