@@ -4093,7 +4093,43 @@ html[data-theme] .announcement-content {
     white-space: pre-wrap;
 }
 
-/* 16.6 登录、聊天：面板宽度与顶栏一致 */
+/* 16.6 表单统一：聊天 / 论坛 / 个人中心里的旧圆角输入框压成方角 */
+html[data-theme] .bz-home input[type="text"],
+html[data-theme] .bz-home input[type="password"],
+html[data-theme] .bz-home input[type="email"],
+html[data-theme] .bz-home input[type="search"],
+html[data-theme] .bz-home input[type="number"],
+html[data-theme] .bz-home input[type="url"],
+html[data-theme] .bz-home textarea,
+html[data-theme] .bz-home select {
+    border-radius: var(--ui-radius) !important;
+    background: var(--ui-bg) !important;
+    border-color: var(--ui-line) !important;
+}
+
+html[data-theme] .bz-home #authPane .auth-tabs {
+    gap: 22px;
+    margin-bottom: 18px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-home .auth-tab {
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-home .auth-submit,
+html[data-theme] .bz-home .chat-send,
+html[data-theme] .bz-home .forum-compose button[type="submit"] {
+    border-radius: var(--ui-radius) !important;
+    box-shadow: none !important;
+}
+
+/* 16.7 登录、聊天：面板宽度与顶栏一致 */
 html[data-theme] #authPane.card-pane,
 html[data-theme] #chatPane.card-pane {
     max-width: 600px;
@@ -4159,7 +4195,7 @@ html[data-theme] .card .code-btn {
     border-radius: var(--ui-radius) !important;
 }
 
-/* 16.7 窄屏修正 */
+/* 16.8 窄屏修正 */
 @media (max-width: 900px) {
     html[data-theme] .bz-detail .bz-dmeta {
         grid-template-columns: minmax(0, 1fr) !important;
