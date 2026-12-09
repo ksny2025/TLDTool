@@ -4257,3 +4257,323 @@ html[data-theme] .card .code-btn {
         gap: 16px 10px !important;
     }
 }
+
+/* ===================================================================
+   17. 模板级重排：首页改为「左目录 + 右索引」，资源卡片改为行式条目，
+       资源库同步行式；详情页改为「文档 + 侧栏规格」。
+   =================================================================== */
+
+/* 17.1 首页骨架：右栏挪到左侧，成为分类目录 */
+html[data-theme] .bz-mainwrap {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 0 34px;
+    margin-top: 30px;
+}
+
+html[data-theme] .bz-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+html[data-theme] .bz-right {
+    grid-column: 1;
+    grid-row: 1;
+    position: static !important;
+    top: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 24px 0 0;
+    border-right: 1px solid var(--ui-line);
+    min-width: 0;
+}
+
+/* 17.2 首页索引：卡片折成行式条目，两列排 */
+html[data-theme] .bz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 30px;
+    margin-top: 6px;
+}
+
+html[data-theme] .bz-grid .software-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 15px 0;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    overflow: visible;
+}
+
+html[data-theme] .bz-grid .software-card:hover {
+    border-color: var(--ui-line) !important;
+}
+
+html[data-theme] .bz-grid .software-img {
+    flex: none;
+    width: 96px;
+    height: 72px;
+    aspect-ratio: auto;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg-3) !important;
+}
+
+html[data-theme] .bz-grid .software-img img {
+    height: 100%;
+    transform: none !important;
+}
+
+html[data-theme] .bz-grid .software-card:hover .software-img img {
+    transform: none !important;
+}
+
+html[data-theme] .bz-grid .software-info {
+    padding: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+html[data-theme] .bz-grid .software-cat {
+    font-size: 10px;
+}
+
+html[data-theme] .bz-grid .software-name {
+    margin: 3px 0 4px;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+html[data-theme] .bz-grid .software-desc {
+    margin-bottom: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    -webkit-line-clamp: 1;
+}
+
+html[data-theme] .bz-grid .software-meta {
+    font-size: 11px;
+}
+
+html[data-theme] .bz-grid .software-foot {
+    margin-top: 9px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+html[data-theme] .bz-grid .download-btn {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+/* 17.3 资源库：同样改成行式索引，两列 */
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 30px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+    padding: 15px 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover {
+    border-color: var(--ui-line) !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+    flex: none !important;
+    width: 96px !important;
+    height: 72px !important;
+    aspect-ratio: auto !important;
+    border: 1px solid var(--ui-line) !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-info {
+    padding: 0 !important;
+    min-width: 0;
+    overflow: hidden;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-name {
+    margin: 3px 0 4px !important;
+    font-size: 14px !important;
+    line-height: 1.35;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-desc {
+    margin-top: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.5;
+    -webkit-line-clamp: 1;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-meta {
+    padding-top: 2px !important;
+    font-size: 11px;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
+    margin-top: 8px !important;
+    padding-top: 0;
+    border-top: 0;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .download-btn {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+/* 17.4 窄屏：目录并入正文下方，行式索引单列 */
+@media (max-width: 1000px) {
+    html[data-theme] .bz-mainwrap {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    html[data-theme] .bz-main {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    html[data-theme] .bz-right {
+        grid-column: 1;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 24px;
+        margin-top: 26px;
+        padding: 24px 0 0;
+        border-right: 0;
+        border-top: 1px solid var(--ui-line);
+    }
+}
+
+@media (max-width: 640px) {
+    html[data-theme] .bz-right {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html[data-theme] .bz-grid,
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+/* 17.5 详情页模板：标题区通栏 + 左侧贴顶规格 + 右侧文档 */
+html[data-theme] .bz-detail .bz-dtop {
+    display: block !important;
+    padding: 20px 0 24px !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+}
+
+html[data-theme] .bz-detail .bz-dtop .bz-dinfo {
+    max-width: 940px;
+}
+
+html[data-theme] .bz-detail .bz-dtop .bz-dintro {
+    margin-top: 14px !important;
+}
+
+html[data-theme] .bz-detail .bz-dtop .bz-dstats {
+    padding: 14px 0 4px !important;
+}
+
+html[data-theme] .bz-detail .bz-dbody {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 0 44px;
+    align-items: start;
+}
+
+html[data-theme] .bz-detail .bz-dside {
+    position: sticky;
+    top: calc(var(--topbar-h, 108px) + 20px);
+    align-self: start;
+    padding: 24px 0;
+    margin: 0;
+}
+
+html[data-theme] .bz-detail .bz-dside .bz-dcover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+}
+
+html[data-theme] .bz-detail .bz-dside .bz-rate {
+    margin-top: 14px;
+}
+
+html[data-theme] .bz-detail .bz-dside .bz-dlist {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-top: 16px;
+    border-top: 1px solid var(--ui-line);
+}
+
+html[data-theme] .bz-detail .bz-dside .bz-dlist li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0 !important;
+}
+
+html[data-theme] .bz-detail .bz-doc {
+    min-width: 0;
+    padding-top: 8px;
+}
+
+html[data-theme] .bz-detail .bz-doc > .bz-dsec:last-child {
+    border-bottom: 0 !important;
+}
+
+@media (max-width: 980px) {
+    html[data-theme] .bz-detail .bz-dbody {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    html[data-theme] .bz-detail .bz-dside {
+        position: static;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 0 20px;
+        align-items: start;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--ui-line);
+    }
+
+    html[data-theme] .bz-detail .bz-dside .bz-rate {
+        margin-top: 0;
+    }
+
+    html[data-theme] .bz-detail .bz-dside .bz-dlist {
+        margin-top: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    html[data-theme] .bz-detail .bz-dside {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
