@@ -1236,8 +1236,8 @@ html[data-theme] .hc-fallback {
     justify-content: center;
     font-size: 26px;
     font-weight: 800;
-    color: var(--ui-ink-3);
-    background: var(--ui-bg-3);
+    color: var(--ui-ink-3) !important;
+    background: var(--ui-bg-3) !important;
     z-index: 0;
 }
 
@@ -3516,5 +3516,681 @@ html[data-theme] .card .done .hint {
         position: sticky;
         top: calc(var(--topbar-h, 108px) + 16px);
         align-self: start;
+    }
+}
+
+/* ===================================================================
+   16. v6 布局重排
+   把还带着旧盒子（圆角 + 填充 + 阴影）的模块全部压平，
+   统一成发丝线分区；资源库卡片改成和首页一致的竖版卡片。
+   =================================================================== */
+
+/* 16.1 右栏：取消卡片盒，改为发丝线分栏 */
+html[data-theme] .bz-right .bz-block {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 16px 0 18px !important;
+}
+
+html[data-theme] .bz-right .bz-block:first-child {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+html[data-theme] .bz-right .bz-block-head {
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 10px !important;
+}
+
+/* 16.2 首页头图数据：贴底规格表，去掉填充盒 */
+html[data-theme] .bz-pinned[hidden] {
+    display: none !important;
+}
+
+html[data-theme] .bz-hero {
+    grid-template-columns: minmax(0, 1fr) 268px;
+    align-items: end;
+}
+
+html[data-theme] .bz-hero-stats {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--ui-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html[data-theme] .bz-hero-stat {
+    padding: 12px 0 !important;
+}
+
+html[data-theme] .bz-hero-stat b {
+    font-size: 32px !important;
+}
+
+html[data-theme] .bz-hero-stat:last-child {
+    border-bottom: 0 !important;
+}
+
+/* 16.3 资源库：整页去盒子，卡片统一竖版 */
+html[data-theme] .bz-lib .bz-panel {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+html[data-theme] .bz-lib .dl-tabs {
+    margin-bottom: 14px;
+}
+
+html[data-theme] .bz-lib .download-grid,
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)) !important;
+    gap: 22px 16px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    border-radius: var(--ui-radius) !important;
+    overflow: hidden !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid > .software-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img {
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 10 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-img img {
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-info {
+    padding: 12px 14px 13px !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-cat {
+    color: var(--ui-accent) !important;
+    font-size: 10.5px !important;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-cat::before {
+    display: none !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-name {
+    margin-top: 6px !important;
+    font-size: 14px !important;
+    -webkit-line-clamp: 2 !important;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-desc {
+    margin-top: 5px !important;
+    font-size: 12px !important;
+    color: var(--ui-ink-2) !important;
+    -webkit-line-clamp: 2;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-meta {
+    display: block !important;
+    margin: auto 0 0 !important;
+    padding-top: 10px;
+    font-size: 11.5px;
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .software-foot {
+    margin-top: 8px !important;
+    padding-top: 9px;
+    border-top: 1px solid var(--ui-line);
+}
+
+html[data-theme] .bz-home .bz-lib.bz-lib .download-grid .download-btn {
+    height: 30px;
+    border-radius: var(--ui-radius) !important;
+}
+
+/* 16.4 详情页：顶部压平，参数改规格表，区块只留发丝线 */
+html[data-theme] .bz-detail .bz-dtop {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr) !important;
+    gap: 36px !important;
+    padding: 22px 0 30px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .bz-detail .bz-dcover {
+    aspect-ratio: 4 / 3 !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+    background: var(--ui-bg-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-dcover img {
+    object-fit: cover;
+    object-position: top center;
+}
+
+html[data-theme] .bz-detail .bz-dcat {
+    align-self: flex-start;
+    margin-bottom: 12px !important;
+    padding: 3px 8px !important;
+    border: 1px solid var(--ui-accent);
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--ui-accent) !important;
+    font-size: 11px !important;
+    letter-spacing: .08em;
+}
+
+html[data-theme] .bz-detail .bz-dtitle {
+    font-size: clamp(24px, 2.6vw, 34px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.02em !important;
+    line-height: 1.25 !important;
+}
+
+html[data-theme] .bz-detail .bz-dver {
+    margin-top: 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-dmeta {
+    grid-template-columns: minmax(0, 1fr) 190px !important;
+    gap: 26px !important;
+    margin-top: 18px !important;
+    padding-top: 16px;
+    border-top: 1px solid var(--ui-line);
+}
+
+html[data-theme] .bz-detail .bz-dlist {
+    grid-template-columns: 1fr 1fr !important;
+    column-gap: 28px !important;
+}
+
+html[data-theme] .bz-detail .bz-dlist li {
+    padding: 9px 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    font-size: 12.5px !important;
+}
+
+html[data-theme] .bz-detail .bz-dlist li span {
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-dlist li b {
+    color: var(--ui-ink) !important;
+    font-weight: 600;
+}
+
+html[data-theme] .bz-detail .bz-rate {
+    min-height: 0 !important;
+    padding: 12px 14px !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+}
+
+html[data-theme] .bz-detail .bz-rate-num {
+    font-size: 26px !important;
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-rate-stars i {
+    color: var(--ui-line-2) !important;
+}
+
+html[data-theme] .bz-detail .bz-rate-note {
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-dintro {
+    margin-top: 12px !important;
+    font-size: 13px !important;
+    line-height: 1.85 !important;
+    color: var(--ui-ink-2) !important;
+}
+
+html[data-theme] .bz-detail .bz-dstats {
+    gap: 26px !important;
+    padding: 14px 0 !important;
+    margin: 0 !important;
+}
+
+html[data-theme] .bz-detail .bz-dstats span {
+    font-size: 12px;
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .bz-detail .bz-dstats b {
+    margin-left: 6px;
+    font-size: 13px;
+    color: var(--ui-ink) !important;
+}
+
+html[data-theme] .bz-detail .bz-dsec {
+    padding: 28px 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .bz-detail .bz-dsec-head {
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px !important;
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    color: var(--ui-ink) !important;
+}
+
+html[data-theme] .bz-detail .bz-dsec-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ui-line);
+}
+
+html[data-theme] .bz-detail .bz-dsec-head .count {
+    order: 3;
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ui-ink-3);
+}
+
+html[data-theme] .bz-detail .bz-shots {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+    gap: 12px !important;
+}
+
+html[data-theme] .bz-detail .bz-shot {
+    aspect-ratio: 16 / 10 !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+}
+
+html[data-theme] .bz-detail .bz-shots.is-single .bz-shot {
+    width: min(520px, 100%) !important;
+    max-width: 100% !important;
+    aspect-ratio: 16 / 10 !important;
+}
+
+html[data-theme] .bz-detail .bz-video-empty {
+    height: 140px !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-detail .bz-video-play {
+    background: transparent !important;
+    border: 1px solid var(--ui-line-2);
+    border-radius: 50%;
+}
+
+html[data-theme] .bz-detail .bz-spoiler {
+    padding: 0 16px !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: var(--ui-radius) !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-detail .bz-spoiler summary {
+    height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-ink) !important;
+}
+
+html[data-theme] .bz-detail .bz-steps {
+    margin: 0 0 4px;
+    padding: 0 0 12px 20px;
+    font-size: 13px;
+    line-height: 1.95;
+    color: var(--ui-ink-2);
+}
+
+html[data-theme] .bz-detail .bz-notice {
+    margin-top: 14px;
+    padding: 14px 16px !important;
+    border-left: 2px solid var(--ui-accent) !important;
+}
+
+html[data-theme] .bz-detail .bz-notice p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ui-ink-2) !important;
+}
+
+html[data-theme] .bz-detail .bz-basic-wrap {
+    border-radius: var(--ui-radius) !important;
+}
+
+html[data-theme] .bz-detail .bz-basic-item {
+    padding: 11px 14px !important;
+}
+
+html[data-theme] .bz-detail .detail-links {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+    gap: 10px !important;
+}
+
+html[data-theme] .bz-detail .detail-link {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px !important;
+    border-radius: var(--ui-radius) !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-detail .detail-link.primary {
+    border-left: 3px solid var(--ui-accent) !important;
+    background: var(--ui-accent-soft) !important;
+}
+
+html[data-theme] .bz-detail .detail-link b {
+    font-size: 14px;
+}
+
+html[data-theme] .bz-detail .detail-tip {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ui-ink-3);
+}
+
+/* 通关时长 / 系统要求 / 更新与推荐 */
+html[data-theme] .bz-detail .bz-ttb-row {
+    padding: 10px 0 !important;
+    font-size: 12.5px;
+}
+
+html[data-theme] .bz-detail .bz-ttb-row i {
+    background: var(--ui-accent) !important;
+}
+
+html[data-theme] .bz-detail .bz-sysreq-tabs {
+    border-bottom: 1px solid var(--ui-line);
+    gap: 0;
+}
+
+html[data-theme] .bz-detail .bz-sysreq-tabs label {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--ui-ink-3);
+    font-size: 13px;
+}
+
+html[data-theme] .bz-detail .bz-sysreq input[id^="sysreq-min-"]:checked ~ .bz-sysreq-tabs label[for^="sysreq-min-"],
+html[data-theme] .bz-detail .bz-sysreq input[id^="sysreq-rec-"]:checked ~ .bz-sysreq-tabs label[for^="sysreq-rec-"] {
+    background: transparent !important;
+    color: var(--ui-ink) !important;
+    box-shadow: inset 0 -2px 0 var(--ui-accent);
+}
+
+html[data-theme] .bz-detail .bz-upd-art,
+html[data-theme] .bz-detail .bz-rel-art {
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius) !important;
+}
+
+html[data-theme] .bz-detail .bz-upd-name,
+html[data-theme] .bz-detail .bz-rel-name {
+    color: var(--ui-ink) !important;
+}
+
+/* 16.5 关于 / 公告：去盒子，按栏目排版 */
+html[data-theme] .bz-about-card {
+    max-width: 820px;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+html[data-theme] .bz-about-card > p {
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    line-height: 1.95;
+    color: var(--ui-ink-2) !important;
+}
+
+html[data-theme] .bz-about-stat {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    border: 0 !important;
+    border-top: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 12.5px;
+    color: var(--ui-ink-2) !important;
+}
+
+html[data-theme] .bz-about-card .group-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    margin-top: 12px;
+    padding: 0 20px;
+    border-radius: var(--ui-radius) !important;
+    background: var(--ui-accent) !important;
+    color: var(--ui-on-accent) !important;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: none !important;
+}
+
+html[data-theme] #announcement-page .card-pane {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-theme] .announcement-item {
+    margin: 0 !important;
+    padding: 20px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .announcement-item:first-child {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+html[data-theme] .announcement-title {
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    color: var(--ui-ink) !important;
+}
+
+html[data-theme] .announcement-meta {
+    display: flex;
+    gap: 14px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--ui-ink-3) !important;
+}
+
+html[data-theme] .announcement-content {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--ui-ink-2) !important;
+    white-space: pre-wrap;
+}
+
+/* 16.6 登录、聊天：面板宽度与顶栏一致 */
+html[data-theme] #authPane.card-pane,
+html[data-theme] #chatPane.card-pane {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 24px 26px !important;
+}
+
+html[data-theme] .bz-home .auth-perks {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 16px;
+    border: 0 !important;
+    border-top: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-home .auth-perks > div {
+    align-items: baseline;
+    padding: 9px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme] .bz-home .auth-perks > div:last-child {
+    border-bottom: 0 !important;
+}
+
+html[data-theme] body .card {
+    max-width: 440px;
+}
+
+html[data-theme] .card .tabs {
+    gap: 0;
+    padding: 0 !important;
+    margin-bottom: 18px;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme] .card .tab {
+    height: 40px;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--ui-ink-3) !important;
+    font-size: 13.5px;
+}
+
+html[data-theme] .card .tab.active {
+    background: transparent !important;
+    color: var(--ui-ink) !important;
+    box-shadow: inset 0 -2px 0 var(--ui-accent);
+}
+
+html[data-theme] .card .field input,
+html[data-theme] .card .code-btn {
+    border-radius: var(--ui-radius) !important;
+}
+
+/* 16.7 窄屏修正 */
+@media (max-width: 900px) {
+    html[data-theme] .bz-detail .bz-dmeta {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    html[data-theme] .bz-detail .bz-dlist {
+        grid-template-columns: 1fr 1fr !important;
+    }
+}
+
+@media (max-width: 640px) {
+    html[data-theme] .dl-toolbar {
+        flex-wrap: wrap !important;
+    }
+
+    html[data-theme] .dl-toolbar .dl-search {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+    }
+
+    html[data-theme] .dl-toolbar .dl-sort {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    html[data-theme] .dl-toolbar .dl-upload-btn {
+        flex: 0 0 auto;
+    }
+
+    html[data-theme] .bz-headcat h1 {
+        font-size: 23px;
+    }
+
+    html[data-theme] .bz-detail .bz-dtop {
+        grid-template-columns: 1fr !important;
+        gap: 18px !important;
+    }
+
+    html[data-theme] .bz-detail .bz-dcover {
+        max-width: 300px;
+    }
+
+    html[data-theme] .bz-detail .bz-dlist {
+        grid-template-columns: 1fr !important;
+    }
+
+    html[data-theme] .bz-hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+    }
+
+    html[data-theme] .bz-hero-stats {
+        border-top: 1px solid var(--ui-line) !important;
+    }
+
+    html[data-theme] .bz-lib .download-grid,
+    html[data-theme] .bz-home .bz-lib.bz-lib .download-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px 10px !important;
     }
 }
