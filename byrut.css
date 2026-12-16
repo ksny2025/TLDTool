@@ -52,10 +52,10 @@ html[data-theme="dark"] {
     --br-accent-soft: rgba(101, 196, 84, .14);
     --br-link: #60a5fa;
     --br-link-2: #93c5fd;
-    --br-nav-bg: #18181b;
-    --br-nav-line: rgba(255, 255, 255, .07);
-    --br-nav-ink: #c4c4cd;
-    --br-nav-ink-2: #e4e4e7;
+    --br-nav-bg: #ffe487;
+    --br-nav-line: #fdda60;
+    --br-nav-ink: #6f5300;
+    --br-nav-ink-2: #3d2e00;
     --br-shadow-card: 0 4px 6px -1px rgba(0, 0, 0, .3), 0 0 0 1px rgba(255, 255, 255, .04);
     --br-shadow-poster: 0 6px 16px rgba(0, 0, 0, .45);
     color-scheme: dark;
@@ -501,11 +501,6 @@ html[data-theme] body.bz-home .bz-catmenu a:hover {
 html[data-theme] body.bz-home .bz-catmenu a.is-on {
     color: var(--br-nav-bg) !important;
     background: var(--br-nav-ink-2) !important;
-}
-
-html[data-theme="dark"] body.bz-home .bz-catmenu a.is-on {
-    background: rgba(255, 255, 255, .14) !important;
-    color: var(--br-black) !important;
 }
 
 html[data-theme] body.bz-home .bz-mega-wrap {
@@ -971,16 +966,9 @@ html[data-theme] body.bz-home .ft-sort:hover {
 
 html[data-theme] body.bz-home .ft-cat.active,
 html[data-theme] body.bz-home .ft-sort.active {
-    background: var(--br-black) !important;
-    color: var(--br-card) !important;
-    border-color: var(--br-black) !important;
-}
-
-html[data-theme="dark"] body.bz-home .ft-cat.active,
-html[data-theme="dark"] body.bz-home .ft-sort.active {
-    background: var(--br-accent) !important;
-    border-color: var(--br-accent) !important;
-    color: #0e0e11 !important;
+    background: #000 !important;
+    color: #fff !important;
+    border-color: #000 !important;
 }
 
 html[data-theme] body.bz-home .bz-sorts {
@@ -1313,14 +1301,8 @@ html[data-theme] body.bz-home .portal-cat b {
 
 html[data-theme] body.bz-home .portal-cat.is-active,
 html[data-theme] body.bz-home .portal-cat.active {
-    background: var(--br-black) !important;
-    color: var(--br-card) !important;
-}
-
-html[data-theme="dark"] body.bz-home .portal-cat.is-active,
-html[data-theme="dark"] body.bz-home .portal-cat.active {
-    background: var(--br-accent) !important;
-    color: #0e0e11 !important;
+    background: #000 !important;
+    color: #fff !important;
 }
 
 html[data-theme] body.bz-home .bz-hot-list {
@@ -3373,13 +3355,13 @@ html[data-theme] body.bz-home .bz-dside .bz-sidenav-list a b {
 
 html[data-theme] body.bz-home .bz-sidenav-list .portal-cat.active,
 html[data-theme] body.bz-home .bz-sidenav-list .portal-cat.on {
-    background: var(--br-black) !important;
-    color: var(--br-card) !important;
+    background: #000 !important;
+    color: #fff !important;
 }
 
 html[data-theme] body.bz-home .bz-sidenav-list .portal-cat.active b,
 html[data-theme] body.bz-home .bz-sidenav-list .portal-cat.on b {
-    color: var(--br-card) !important;
+    color: #fff !important;
 }
 
 html[data-theme] body.bz-home .bz-lib.bz-lib .download-grid {
