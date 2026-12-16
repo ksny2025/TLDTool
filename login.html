@@ -178,7 +178,7 @@
         .card { padding: 24px 18px 20px; }
     }
 </style>
-    <link rel="stylesheet" href="byrut.css?v=1">
+    <link rel="stylesheet" href="byrut.css?v=2">
 </head>
 <body>
 <div class="card">
@@ -343,7 +343,12 @@
 
     function finish(kind, data, email, username) {
         var token = data.token || '';
-        try { localStorage.setItem('chat_token', token); } catch (e) {}
+        try {
+            localStorage.setItem('chat_token', token);
+            if (username) localStorage.setItem('chat_username', username);
+            if (data.is_admin) localStorage.setItem('chat_admin', '1');
+            localStorage.removeItem('chat_avatar');
+        } catch (e) {}
 
         if (redirect) {
             if (window.opener) {
@@ -478,6 +483,6 @@
     });
 })();
 </script>
-<script src="layout.js?v=20261207a"></script>
+<script src="layout.js?v=20261216a"></script>
 </body>
 </html>
