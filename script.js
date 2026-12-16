@@ -332,17 +332,27 @@
         return localStorage.getItem('chat_admin') === '1';
     }
 
+    function forumLogin() {
+        location.href = 'login.html?next=chat.html';
+    }
+
+    function updateForumAuthUI() {
+        var logged = !!getToken();
+        if (logoutBtn) logoutBtn.style.display = logged ? '' : 'none';
+        if (forumLoginBtn) forumLoginBtn.style.display = logged ? 'none' : '';
+        if (forumGuestBar) forumGuestBar.style.display = logged ? 'none' : '';
+        if (annForm) annForm.style.display = (logged && isAdmin()) ? 'flex' : 'none';
+        if (!logged && postForm) postForm.style.display = 'none';
+    }
+
     function setAuthVisible(showAuth) {
-        authPane.style.display = showAuth ? '' : 'none';
-        chatPane.style.display = showAuth ? 'none' : 'flex';
-        if (annForm) annForm.style.display = (!showAuth && isAdmin()) ? 'flex' : 'none';
-        if (!showAuth) {
-            if (CHAT_ENABLED) startPolling();
-            else stopPolling();
-            activateForum();
-        } else {
-            stopPolling();
-        }
+        // 未登录也可以看论坛（游客只读）；showAuth=true 表示游客模式
+        authPane.style.display = 'none';
+        chatPane.style.display = 'flex';
+        if (!showAuth && CHAT_ENABLED) startPolling();
+        else stopPolling();
+        updateForumAuthUI();
+        activateForum();
     }
 
     function showError(msg) {
@@ -655,9 +665,16 @@
     var postForm = document.getElementById('postForm');
     var postDetail = document.getElementById('postDetail');
     var newPostBtn = document.getElementById('newPostBtn');
+    var forumLoginBtn = document.getElementById('forumLoginBtn');
+    var forumGuestBar = document.getElementById('forumGuestBar');
+    var forumGuestLoginBtn = document.getElementById('forumGuestLoginBtn');
     var postsCache = [];
 
+    if (forumLoginBtn) forumLoginBtn.addEventListener('click', forumLogin);
+    if (forumGuestLoginBtn) forumGuestLoginBtn.addEventListener('click', forumLogin);
+
     newPostBtn.addEventListener('click', function() {
+        if (!getToken()) { forumLogin(); return; }
         postForm.style.display = postForm.style.display === 'none' ? 'flex' : 'none';
     });
 
@@ -749,7 +766,11 @@
         p.replies.forEach(function(r) {
             h += '<div class="reply"><div class="reply-head">' + avatarHtml(r.avatar, r.username) + '<span class="reply-name">' + escapeHtml(r.username) + '</span><span>' + formatTime(r.time) + '</span></div><div class="reply-content">' + escapeHtml(r.content) + '</div></div>';
         });
-        h += '<form class="reply-form"><input type="text" placeholder="' + T('写下你的回复...') + '" maxlength="500" required><button type="submit" class="f-btn">' + T('回复') + '</button></form>';
+        if (getToken()) {
+            h += '<form class="reply-form"><input type="text" placeholder="' + T('写下你的回复...') + '" maxlength="500" required><button type="submit" class="f-btn">' + T('回复') + '</button></form>';
+        } else {
+            h += '<div class="reply-login-tip">' + T('登录后即可评论') + '，<button type="button" class="f-btn reply-login-btn">' + T('去登录') + '</button></div>';
+        }
         h += '</div></div>';
         forumList.style.display = 'none';
         postForm.style.display = 'none';
@@ -783,6 +804,7 @@
 
     postForm.addEventListener('submit', function(e) {
         e.preventDefault();
+        if (!getToken()) { forumLogin(); return; }
         apiPost('/api/posts', {
             token: getToken(),
             title: document.getElementById('postTitle').value,
@@ -802,11 +824,16 @@
             backToList();
             return;
         }
+        if (e.target.closest('.reply-login-btn')) {
+            forumLogin();
+            return;
+        }
         var postEl = e.target.closest('.post');
         if (postEl) {
             var id = postEl.getAttribute('data-id');
             var likeBtn = e.target.closest('.f-like');
             if (likeBtn) {
+                if (!getToken()) { forumLogin(); return; }
                 apiPost('/api/post_like', { token: getToken(), id: id }).then(function(res) {
                     if (res.ok) {
                         likeBtn.classList.toggle('liked', res.liked);
@@ -817,6 +844,7 @@
             }
             var followBtn = e.target.closest('.f-follow');
             if (followBtn) {
+                if (!getToken()) { forumLogin(); return; }
                 apiPost('/api/follow', { token: getToken(), username: followBtn.getAttribute('data-user') }).then(function(res) {
                     if (res.ok) {
                         followBtn.classList.toggle('following', res.following);
@@ -829,6 +857,7 @@
             }
             var delBtn = e.target.closest('.f-del');
             if (delBtn) {
+                if (!getToken()) { forumLogin(); return; }
                 apiPost('/api/post_delete', { token: getToken(), id: id }).then(function(res) {
                     if (res.ok) {
                         backToList();
@@ -847,6 +876,7 @@
         var form = e.target.closest('.reply-form');
         if (!form) return;
         e.preventDefault();
+        if (!getToken()) { forumLogin(); return; }
         var postEl = form.closest('.post');
         var input = form.querySelector('input');
         var content = input.value.trim();
@@ -966,9 +996,12 @@
                     localStorage.removeItem('chat_admin');
         localStorage.removeItem('chat_avatar');
                     window.dispatchEvent(new Event('authchange'));
+                    setAuthVisible(true);
                 }
             })
-            .catch(function() {});
+            .catch(function() { setAuthVisible(true); });
+    } else {
+        setAuthVisible(true);
     }
 })();
 

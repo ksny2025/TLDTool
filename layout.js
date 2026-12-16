@@ -672,6 +672,11 @@
         // 聊天室
         '论坛': 'Forum',
         '登录后可以发帖交流': 'Log in to post and discuss',
+        '浏览帖子，登录后可发帖交流': 'Browse posts — log in to post and discuss',
+        '当前为游客模式，可查看全部帖子；登录后可发帖、点赞、关注和评论。': 'Guest mode: browse all posts; log in to post, like, follow and comment.',
+        '登录后即可评论': 'Log in to comment',
+        '去登录': 'Log in',
+        '登录 / 注册': 'Log in / Sign up',
         '实时聊天': 'Live chat',
         '和大家聊模组、聊游戏，消息自动刷新': 'Talk mods and games — messages refresh automatically',
         '论坛发帖': 'Forum',

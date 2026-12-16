@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=10">
     <link rel="stylesheet" href="bz-page.css?v=21">
-    <link rel="stylesheet" href="byrut.css?v=4">
+    <link rel="stylesheet" href="byrut.css?v=5">
 </head>
 <body data-nav="chat" data-has-app data-keep-title class="bz-home">
 <div class="app-container">
@@ -34,9 +34,9 @@
             <nav class="bz-crumb" aria-label="面包屑">
                 <a href="index.html">主页</a><span class="sep">/</span><span>论坛</span>
             </nav>
-            <div class="bz-headcat"><h1>论坛</h1><span class="bz-sub">登录后可以发帖交流</span></div>
+            <div class="bz-headcat"><h1>论坛</h1><span class="bz-sub">浏览帖子，登录后可发帖交流</span></div>
 
-            <div class="card-pane" id="authPane">
+            <div class="card-pane" id="authPane" style="display:none;">
                 <div class="auth-tabs">
                     <button class="auth-tab active" id="loginTab" type="button">登录</button>
                     <button class="auth-tab" id="registerTab" type="button">注册</button>
@@ -90,11 +90,12 @@
                 </div>
             </div>
 
-            <div class="card-pane chat-pane" id="chatPane" style="display:none;">
+            <div class="card-pane chat-pane" id="chatPane">
                 <div class="chat-header">
                     <div class="chat-title">论坛 <span>提问、反馈、分享通关心得</span></div>
                     <div class="chat-header-btns">
-                        <button class="chat-logout" id="logoutBtn" type="button">退出登录</button>
+                        <button class="chat-logout" id="forumLoginBtn" type="button" style="display:none;">登录 / 注册</button>
+                        <button class="chat-logout" id="logoutBtn" type="button" style="display:none;">退出登录</button>
                     </div>
                 </div>
                 <div class="chat-subtabs">
@@ -111,6 +112,10 @@
                     </form>
                 </div>
                 <div id="forumView">
+                    <div class="forum-guest-bar" id="forumGuestBar">
+                        <span>当前为游客模式，可查看全部帖子；登录后可发帖、点赞、关注和评论。</span>
+                        <button type="button" class="f-btn primary" id="forumGuestLoginBtn">登录 / 注册</button>
+                    </div>
                     <div class="forum-toolbar">
                         <input type="text" id="forumSearch" placeholder="搜索帖子标题、内容或作者..." maxlength="50" autocomplete="off">
                         <button class="f-btn" id="newPostBtn" type="button">＋ 发帖</button>
@@ -138,7 +143,7 @@
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261216b"></script>
-<script src="script.js?v=20261216c"></script>
+<script src="layout.js?v=20261216c"></script>
+<script src="script.js?v=20261216d"></script>
 </body>
 </html>

@@ -3883,7 +3883,42 @@ html[data-theme] body.bz-home .dl-hide-grid input[type="checkbox"] {
     }
 }
 
+/* 论坛游客模式提示与登录提示 */
+html[data-theme] body.bz-home .forum-guest-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 228, 135, .35);
+    border: 1px solid var(--br-nav-line, #fdda60);
+    color: var(--br-ink, #1f2328);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+html[data-theme] body.bz-home .reply-login-tip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--br-bg, #f3f3f3);
+    color: var(--br-ink-2, #555);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 /* 最近编辑过的资源：显示「刚刚更新」 */
+html[data-theme] body.bz-home .forum-guest-bar .f-btn,
+html[data-theme] body.bz-home .reply-login-tip .f-btn {
+    margin: 0;
+}
+
 html[data-theme] body.bz-home .bz-upd-tag {
     display: inline-flex !important;
     align-items: center;
