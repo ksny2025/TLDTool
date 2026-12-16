@@ -1038,6 +1038,22 @@
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
+    function updLabel(ts) {
+        ts = Number(ts) || 0;
+        if (!ts) return '';
+        var diff = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+        if (diff < 120) return '刚刚更新';
+        if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前更新';
+        if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前更新';
+        if (diff < 86400 * 30) return Math.floor(diff / 86400) + ' 天前更新';
+        var d = new Date(ts * 1000);
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' 更新';
+    }
+    function detailHref(item) {
+        var v = item && (item.updated_at || item.date || '');
+        return 'soft/' + encodeURIComponent(item.id) + '.html' + (v ? '?v=' + encodeURIComponent(v) : '');
+    }
     function apiPost(path, data) {
         return fetch(path, {
             method: 'POST',
@@ -1140,6 +1156,8 @@
         h += '<div class="version-meta software-meta">' + esc(s.version || '-')
            + ' · ' + esc(s.size || '-')
            + ' · ' + esc(s.date || '-');
+        var updText = updLabel(s.updated_at);
+        if (updText) h += ' · <span class="sw-updated">' + esc(T(updText)) + '</span>';
         if (s.uploader && !s.uploader_admin) h += ' · ' + esc(s.uploader);
         h += '</div>';
         h += '<div class="software-foot"><div class="dl-mini-stats">'
@@ -1216,7 +1234,10 @@
         var h = '<div class="software-card bz-short" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">';
         h += bzPosterHtml(s, 'software-img bz-short-img');
         h += '<span class="bz-badge-cat">' + esc(catLabel) + '</span>';
-        if (bzFresh(s)) h += '<span class="bz-status">NEW</span>';
+        var updText = updLabel(s.updated_at);
+        var updFresh = !!(s.updated_at && (Date.now() / 1000 - Number(s.updated_at)) < 86400);
+        if (updFresh) h += '<span class="bz-status bz-upd-badge">' + esc(T(updText)) + '</span>';
+        else if (bzFresh(s)) h += '<span class="bz-status">NEW</span>';
         if (s.size) h += '<span class="bz-size">' + esc(s.size) + '</span>';
         h += homePinHtml(s);
         h += '</div>';
@@ -1838,7 +1859,7 @@
     // 有独立详情页时优先跳转，没有则退回弹窗
     function openDetailOrModal(item) {
         if (!item) return;
-        var path = 'soft/' + encodeURIComponent(item.id) + '.html';
+        var path = detailHref(item);
         if (window.__DETAIL_IDS && window.__DETAIL_IDS[item.id]) {
             location.href = siteRoot() + path;
             return;
@@ -1884,7 +1905,7 @@
 
     function goDetail(s) {
         if (!s || !s.id) return;
-        location.href = 'soft/' + encodeURIComponent(s.id) + '.html';
+        location.href = detailHref(s);
     }
 
     function openChoice(s) {

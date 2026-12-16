@@ -3883,6 +3883,32 @@ html[data-theme] body.bz-home .dl-hide-grid input[type="checkbox"] {
     }
 }
 
+/* 最近编辑过的资源：显示「刚刚更新」 */
+html[data-theme] body.bz-home .bz-upd-tag {
+    display: inline-flex !important;
+    align-items: center;
+    margin-left: 4px;
+    padding: 1px 8px !important;
+    border-radius: 999px !important;
+    background: rgba(99, 184, 20, .14) !important;
+    color: var(--br-accent-ink, #4b8f0d) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+html[data-theme] body.bz-home .bz-status.bz-upd-badge {
+    background: #ff8a00 !important;
+    color: #fff !important;
+}
+
+html[data-theme] body.bz-home .software-meta .sw-updated {
+    color: var(--br-accent-ink, #4b8f0d);
+    font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html[data-theme] body.bz-home *,
     html[data-theme] body.bz-home *::before,

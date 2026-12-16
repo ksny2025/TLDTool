@@ -39,6 +39,25 @@
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
+    function updLabel(ts) {
+        ts = Number(ts) || 0;
+        if (!ts) return '';
+        var diff = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+        if (diff < 120) return '刚刚更新';
+        if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前更新';
+        if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前更新';
+        if (diff < 86400 * 30) return Math.floor(diff / 86400) + ' 天前更新';
+        var d = new Date(ts * 1000);
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' 更新';
+    }
+    function refreshUpdatedText() {
+        var el = document.getElementById('dtUpdated');
+        if (!el) return;
+        var ts = Number(current.updated_at || el.getAttribute('data-ts') || 0);
+        var text = updLabel(ts);
+        if (text) el.textContent = T(text);
+    }
     function apiUrl(u) { return API ? API + u : u; }
     function apiGet(u) { return fetch(apiUrl(u)).then(function (r) { return r.json(); }); }
     function apiPost(u, body) {
@@ -128,14 +147,33 @@
                     }
                 }
             }
+            // 资源刚被编辑过：静态页还是旧缓存时，带版本参数刷新一次拿最新页面
+            var oldTs = Number(RES.updated_at) || 0;
+            var newTs = Number(current.updated_at) || 0;
+            if (newTs && newTs !== oldTs) {
+                var key = 'upd_reload_' + RES.id + '_' + newTs;
+                try {
+                    if (!sessionStorage.getItem(key)) {
+                        sessionStorage.setItem(key, '1');
+                        var u = new URL(location.href);
+                        if (u.searchParams.get('v') !== String(newTs)) {
+                            u.searchParams.set('v', String(newTs));
+                            location.replace(u.toString());
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
             renderStats();
             renderReplies();
             renderAuth();
             renderDownloads();
+            refreshUpdatedText();
         }).catch(function () {
             renderStats();
             renderReplies();
             renderAuth();
+            refreshUpdatedText();
         });
     }
 
@@ -355,6 +393,7 @@
     renderStats();
     renderReplies();
     renderAuth();
+    refreshUpdatedText();
     initReact();
     initReplies();
     probe();
