@@ -297,6 +297,79 @@
                     <button type="button" class="f-btn dl-img-clear" id="swImgClear">移除图片</button>
                 </div>
             </label>
+            <details class="dl-adv" id="swAdv">
+                <summary>详情页内容（可选，留空自动生成；可勾选隐藏分区）</summary>
+                <div class="dl-adv-body">
+                    <label class="dl-field">详细介绍 <span class="dl-img-hint">留空则使用上面的简介</span>
+                        <textarea id="swDetail" maxlength="5000" rows="4" placeholder="更完整的资源介绍..."></textarea>
+                    </label>
+                    <label class="dl-field">资源截图 <span class="dl-img-hint">每行一张图片地址或本站路径，最多 12 张；留空则显示封面图</span>
+                        <textarea id="swShots" rows="3" placeholder="/dlimg/xxx.webp&#10;https://.../2.png"></textarea>
+                    </label>
+                    <label class="dl-field">演示视频链接 <span class="dl-img-hint">mp4/webm 直接播放，其他链接显示为跳转按钮</span>
+                        <input type="text" id="swVideo" maxlength="500" placeholder="https://.../demo.mp4">
+                    </label>
+                    <label class="dl-field">安装步骤 <span class="dl-img-hint">每行一步；留空使用默认安装说明</span>
+                        <textarea id="swInstall" rows="4" placeholder="解压下载到的压缩包...&#10;双击运行主程序..."></textarea>
+                    </label>
+                    <label class="dl-field">注意事项 <span class="dl-img-hint">留空使用默认提示</span>
+                        <textarea id="swNotice" maxlength="1000" rows="2" placeholder="下载后建议先扫描再安装..."></textarea>
+                    </label>
+                    <div class="dl-row dl-row-3">
+                        <label class="dl-field">通关时长·主线
+                            <input type="text" id="swHoursMain" maxlength="20" placeholder="如 12h">
+                        </label>
+                        <label class="dl-field">主线 + 支线
+                            <input type="text" id="swHoursSide" maxlength="20" placeholder="如 20h">
+                        </label>
+                        <label class="dl-field">全收集
+                            <input type="text" id="swHoursFull" maxlength="20" placeholder="如 40h">
+                        </label>
+                    </div>
+                    <div class="dl-adv-sub">系统要求 · 最低配置</div>
+                    <div class="dl-row dl-row-3">
+                        <label class="dl-field">系统<input type="text" id="swMinOs" maxlength="100" placeholder="如 Windows 10 / Android 8"></label>
+                        <label class="dl-field">处理器<input type="text" id="swMinCpu" maxlength="100" placeholder="如 i5-4590"></label>
+                        <label class="dl-field">运行内存<input type="text" id="swMinRam" maxlength="100" placeholder="如 8 GB"></label>
+                    </div>
+                    <div class="dl-row">
+                        <label class="dl-field">存储空间<input type="text" id="swMinDisk" maxlength="100" placeholder="如 20 GB 可用空间"></label>
+                        <label class="dl-field">其他<input type="text" id="swMinOther" maxlength="100" placeholder="如 支持 DirectX 11"></label>
+                    </div>
+                    <div class="dl-adv-sub">系统要求 · 推荐配置</div>
+                    <div class="dl-row dl-row-3">
+                        <label class="dl-field">系统<input type="text" id="swRecOs" maxlength="100" placeholder="如 Windows 11"></label>
+                        <label class="dl-field">处理器<input type="text" id="swRecCpu" maxlength="100" placeholder="如 i7-9700"></label>
+                        <label class="dl-field">运行内存<input type="text" id="swRecRam" maxlength="100" placeholder="如 16 GB"></label>
+                    </div>
+                    <div class="dl-row">
+                        <label class="dl-field">存储空间<input type="text" id="swRecDisk" maxlength="100" placeholder="如 30 GB 可用空间"></label>
+                        <label class="dl-field">其他<input type="text" id="swRecOther" maxlength="100" placeholder="如 独立显卡"></label>
+                    </div>
+                    <label class="dl-field">自定义标签 <span class="dl-img-hint">用逗号或换行分隔；留空自动生成</span>
+                        <input type="text" id="swTags" maxlength="400" placeholder="如 长途旅行, 模组, 联机">
+                    </label>
+                    <div class="dl-field">隐藏详情页分区 <span class="dl-img-hint">勾选后该区块不会在详情页显示</span>
+                        <div class="dl-hide-grid" id="swHiddenBox">
+                            <label><input type="checkbox" name="swHidden" value="intro"> 资源介绍</label>
+                            <label><input type="checkbox" name="swHidden" value="basic"> 发行信息</label>
+                            <label><input type="checkbox" name="swHidden" value="shots"> 资源截图</label>
+                            <label><input type="checkbox" name="swHidden" value="video"> 演示视频</label>
+                            <label><input type="checkbox" name="swHidden" value="install"> 安装与启动</label>
+                            <label><input type="checkbox" name="swHidden" value="notice"> 注意事项</label>
+                            <label><input type="checkbox" name="swHidden" value="links"> 下载地址</label>
+                            <label><input type="checkbox" name="swHidden" value="tracker"> 其他分发</label>
+                            <label><input type="checkbox" name="swHidden" value="tags"> 标签</label>
+                            <label><input type="checkbox" name="swHidden" value="faq"> 常见问题</label>
+                            <label><input type="checkbox" name="swHidden" value="hours"> 通关时长</label>
+                            <label><input type="checkbox" name="swHidden" value="sysreq"> 系统要求</label>
+                            <label><input type="checkbox" name="swHidden" value="updates"> 重要更新</label>
+                            <label><input type="checkbox" name="swHidden" value="related"> 相关推荐</label>
+                            <label><input type="checkbox" name="swHidden" value="replies"> 评论区</label>
+                        </div>
+                    </div>
+                </div>
+            </details>
             <div class="auth-error" id="swError"></div>
             <div class="compose-btns dl-modal-btns">
                 <button type="button" class="f-btn primary" id="swSaveBtn">上传资源</button>
