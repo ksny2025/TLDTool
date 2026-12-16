@@ -841,18 +841,20 @@
   "sub": "",
   "likes": 0,
   "favs": 0,
-  "views": 3,
+  "views": 4,
   "replies": [],
   "shots": [],
   "install_steps": [],
   "tags": [],
   "hidden": [
+   "shots",
    "video",
    "install",
    "notice",
    "faq",
    "hours",
-   "sysreq"
+   "sysreq",
+   "updates"
   ],
   "sysreq": {},
   "hours": {},
