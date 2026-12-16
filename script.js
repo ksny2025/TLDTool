@@ -513,6 +513,7 @@
         localStorage.removeItem('chat_token');
         localStorage.removeItem('chat_username');
         localStorage.removeItem('chat_admin');
+        localStorage.removeItem('chat_avatar');
         setAuthVisible(true);
         window.dispatchEvent(new Event('authchange'));
     });
@@ -626,6 +627,7 @@
                     localStorage.removeItem('chat_token');
                     localStorage.removeItem('chat_username');
                     localStorage.removeItem('chat_admin');
+        localStorage.removeItem('chat_avatar');
                     setAuthVisible(true);
                     showError(res.error);
                 }
@@ -945,6 +947,7 @@
                     localStorage.removeItem('chat_token');
                     localStorage.removeItem('chat_username');
                     localStorage.removeItem('chat_admin');
+        localStorage.removeItem('chat_avatar');
                     window.dispatchEvent(new Event('authchange'));
                 }
             })
@@ -2772,6 +2775,8 @@
             reader.onload = function() {
                 apiPost('/api/avatar', { token: getToken(), image: reader.result }).then(function(res) {
                     if (res.ok) {
+                        try { localStorage.setItem('chat_avatar', res.avatar || ''); } catch (e) {}
+                        window.dispatchEvent(new Event('authchange'));
                         setPmAvatar(res.avatar);
                         if (pmAvatarMsg) {
                             pmAvatarMsg.style.color = '#7be3a8';
