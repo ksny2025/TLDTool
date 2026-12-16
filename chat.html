@@ -4,16 +4,16 @@
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('site_theme_v3')||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>聊天室与论坛 - BENBAIJIE 资源下载站</title>
-    <meta name="description" content="BENBAIJIE 资源下载站聊天室与论坛：登录后可以实时聊天、发帖交流长途旅行模组与游戏资源。">
-    <meta name="keywords" content="BENBAIJIE,聊天室,论坛,长途旅行模组,游戏资源交流">
+    <title>论坛 - BENBAIJIE 资源下载站</title>
+    <meta name="description" content="BENBAIJIE 资源下载站论坛：登录后可以发帖、提问、反馈，交流长途旅行模组与游戏资源。">
+    <meta name="keywords" content="BENBAIJIE,论坛,长途旅行模组,游戏资源交流">
     <meta name="author" content="BENBAIJIE">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://znine.fun/chat.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BENBAIJIE 资源下载站">
-    <meta property="og:title" content="聊天室与论坛 - BENBAIJIE 资源下载站">
-    <meta property="og:description" content="实时聊天、发帖交流长途旅行模组与游戏资源。">
+    <meta property="og:title" content="论坛 - BENBAIJIE 资源下载站">
+    <meta property="og:description" content="发帖交流长途旅行模组与游戏资源。">
     <meta property="og:url" content="https://znine.fun/chat.html">
     <meta property="og:locale" content="zh_CN">
     <meta name="twitter:card" content="summary">
@@ -32,9 +32,9 @@
         <div id="chat-page" class="page-view active-page bz-page">
             <div class="bz-wrap">
             <nav class="bz-crumb" aria-label="面包屑">
-                <a href="index.html">主页</a><span class="sep">/</span><span>聊天室与论坛</span>
+                <a href="index.html">主页</a><span class="sep">/</span><span>论坛</span>
             </nav>
-            <div class="bz-headcat"><h1>聊天室与论坛</h1><span class="bz-sub">登录后可以聊天、发帖</span></div>
+            <div class="bz-headcat"><h1>论坛</h1><span class="bz-sub">登录后可以发帖交流</span></div>
 
             <div class="card-pane" id="authPane">
                 <div class="auth-tabs">
@@ -83,7 +83,8 @@
                 <div class="auth-error" id="authError"></div>
 
                 <div class="auth-perks">
-                    <div><b>实时聊天</b><span>和大家聊模组、聊游戏，消息自动刷新</span></div>
+                    <!-- 聊天室暂时隐藏，保留内容以后可恢复 -->
+                    <div style="display:none;"><b>实时聊天</b><span>和大家聊模组、聊游戏，消息自动刷新</span></div>
                     <div><b>论坛发帖</b><span>提问、反馈、分享通关心得</span></div>
                     <div><b>上传资源</b><span>登录后可以上传自己的文件</span></div>
                 </div>
@@ -91,23 +92,25 @@
 
             <div class="card-pane chat-pane" id="chatPane" style="display:none;">
                 <div class="chat-header">
-                    <div class="chat-title">聊天室 <span>实时消息，每 3 秒自动刷新</span></div>
+                    <div class="chat-title">论坛 <span>提问、反馈、分享通关心得</span></div>
                     <div class="chat-header-btns">
                         <button class="chat-logout" id="logoutBtn" type="button">退出登录</button>
                     </div>
                 </div>
                 <div class="chat-subtabs">
-                    <button class="auth-tab active" id="tabChat" type="button">聊天室</button>
-                    <button class="auth-tab" id="tabForum" type="button">论坛</button>
+                    <!-- 聊天室暂时隐藏，保留结构以后可恢复 -->
+                    <button class="auth-tab" id="tabChat" type="button" style="display:none;">聊天室</button>
+                    <button class="auth-tab active" id="tabForum" type="button">论坛</button>
                 </div>
-                <div id="chatView">
+                <!-- 聊天室板块已隐藏，保留代码以后可恢复 -->
+                <div id="chatView" style="display:none;">
                     <div class="chat-messages" id="chatMessages"></div>
                     <form class="chat-input-row" id="chatForm">
                         <input type="text" id="chatInput" placeholder="说点什么..." maxlength="500" autocomplete="off">
                         <button type="submit" class="chat-send">发送</button>
                     </form>
                 </div>
-                <div id="forumView" style="display:none;">
+                <div id="forumView">
                     <div class="forum-toolbar">
                         <input type="text" id="forumSearch" placeholder="搜索帖子标题、内容或作者..." maxlength="50" autocomplete="off">
                         <button class="f-btn" id="newPostBtn" type="button">＋ 发帖</button>
@@ -131,11 +134,11 @@
 </div>
 
 <footer class="seo-footer">
-    <p><strong>BENBAIJIE 资源下载站</strong> 聊天室与论坛，交流长途旅行模组与游戏资源。</p>
+    <p><strong>BENBAIJIE 资源下载站</strong> 论坛，交流长途旅行模组与游戏资源。</p>
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261216a"></script>
-<script src="script.js?v=20261216b"></script>
+<script src="layout.js?v=20261216b"></script>
+<script src="script.js?v=20261216c"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@
         var p = {
             search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
             chat: '<path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/>',
+            forum: '<path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 16 6v4a2.5 2.5 0 0 1-2.5 2.5H9.2L6 15.2v-2.8A2.4 2.4 0 0 1 4 10z"/><path d="M7.2 6.8h5.6"/><path d="M7.2 9.4h3.6"/><path d="M16 8.5h1.5A2.5 2.5 0 0 1 20 11v4a2.5 2.5 0 0 1-2.5 2.5h-.4v3l-3.4-3h-2.2"/>',
             star: '<path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/>',
             flame: '<path d="M12 3c3.2 3 5 5.4 5 8.4A5 5 0 0 1 7 11.4C7 8.4 8.8 6 12 3z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.2-2.6-3-4.4-1.8 1.8-3 2.8-3 4.4a3 3 0 0 0 3 3z"/>',
             grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
@@ -76,7 +77,7 @@
                         '<ul class="music-list" id="musicList"></ul>' +
                     '</div>' +
                 '</div>' +
-                '<a class="bz-icon-btn" href="' + base + 'chat.html" title="聊天室" aria-label="聊天室">' + bzIcon('chat') + '</a>' +
+                '<a class="bz-icon-btn" href="' + base + 'chat.html" title="论坛" aria-label="论坛">' + bzIcon('forum') + '</a>' +
                 '<button class="bz-icon-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
                 '<button class="bz-icon-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>' +
                 '<a class="bz-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
@@ -87,7 +88,7 @@
             '<div class="bz-catmenu">' +
                 bzNavLink('home', 'index.html', '最新上架', 'star') +
                 bzNavLink('library', 'library.html', '资源库', 'grid') +
-                bzNavLink('chat', 'chat.html', '聊天室', 'chat') +
+                bzNavLink('chat', 'chat.html', '论坛', 'forum') +
                 bzNavLink('profile', 'profile.html', '我的', 'user') +
             '</div>' +
             '<div class="bz-mega-wrap">' +
@@ -444,7 +445,7 @@
         '最新公告': 'Announcements',
         '登录': 'Login', '注册': 'Register', '忘记密码？': 'Forgot password?', '返回上一步': 'Back',
         '获取验证码': 'Get Code', '账号管理': 'Account', '修改密码': 'Change Password', '退出登录': 'Logout',
-        '发送': 'Send', '聊天室': 'Chat Room', '论坛': 'Forum', '＋ 发帖': '+ New Post',
+        '发送': 'Send', '聊天室': 'Chat Room', '＋ 发帖': '+ New Post',
         '发布': 'Post', '发布公告': 'Publish', '保存修改': 'Save',
         '邮箱格式不正确': 'Invalid email format',
         '上传头像': 'Upload Avatar',
@@ -634,7 +635,7 @@
         // 首页说明与常见问题
         'BENBAIJIE 资源下载站': 'BENBAIJIE Download Center',
         '是一个个人维护的资源站，长期更新长途旅行模组、长途旅行小助手、模组加载器以及各类工具、软件与游戏资源。全部资源免费下载，支持点赞、收藏与评论，也支持登录后自行上传。': 'is a personally maintained site, keeping TLD mods, the TLD helper, mod loaders, tools, software and games updated. Everything is free to download, with likes, favorites and comments — and you can upload your own files after logging in.',
-        '站内资源都经过人工检查后上传，下载前请先确认版本号与适配的游戏版本。遇到链接失效或安装问题，可以在资源详情页留言，或者到「聊天」板块直接找我。': 'Resources are checked by hand before upload. Check the version and matching game version before downloading. If a link breaks or install fails, leave a comment on the resource page or find me in Chat.',
+        '站内资源都经过人工检查后上传，下载前请先确认版本号与适配的游戏版本。遇到链接失效或安装问题，可以在资源详情页留言，或者到「论坛」板块直接找我。': 'Resources are checked by hand before upload. Check the version and matching game version before downloading. If a link breaks or install fails, leave a comment on the resource page or find me in the Forum.',
         '下载速度慢怎么办？': 'Downloads are slow — what can I do?',
         '直链下载默认走隧道线路，速度受运营商和时段影响。速度不理想时可以稍等片刻重试，或者使用页面里提供的备用下载地址。': 'Direct downloads go through a tunnel, so speed depends on your ISP and time of day. If it is slow, wait a moment and retry, or use the backup links on the page.',
         '资源怎么安装？': 'How do I install a resource?',
@@ -669,8 +670,8 @@
         '搜索玩家分享的模组、存档…': 'Search shared mods and saves…',
 
         // 聊天室
-        '聊天室与论坛': 'Chat & Forum',
-        '登录后可以聊天、发帖': 'Log in to chat and post',
+        '论坛': 'Forum',
+        '登录后可以发帖交流': 'Log in to post and discuss',
         '实时聊天': 'Live chat',
         '和大家聊模组、聊游戏，消息自动刷新': 'Talk mods and games — messages refresh automatically',
         '论坛发帖': 'Forum',
@@ -756,7 +757,7 @@
         '安装或启动不上？': 'Won\'t install or launch?',
         '看这里': 'Read this',
         '下载遇到问题？': 'Download issues?',
-        '去聊天室问': 'Ask in chat',
+        '去论坛问': 'Ask in forum',
         '通关时长': 'Playtime',
         '主线': 'Main story',
         '主线 + 支线': 'Main + side',
@@ -795,7 +796,7 @@
         '简体中文': 'Simplified Chinese',
         'V未知': 'V Unknown',
         '2026 年': '2026',
-        '提示：直链下载速度稳定，网盘不限速；后端掉线时直链会自动切换到静态站文件，仍可正常下载。下载后请核对文件大小，如有问题请到聊天室反馈。': 'Tip: direct links are stable and cloud drives have no speed limits. If the backend goes offline, direct links switch to static files automatically. Check the file size after downloading and report issues in Chat.',
+        '提示：直链下载速度稳定，网盘不限速；后端掉线时直链会自动切换到静态站文件，仍可正常下载。下载后请核对文件大小，如有问题请到论坛反馈。': 'Tip: direct links are stable and cloud drives have no speed limits. If the backend goes offline, direct links switch to static files automatically. Check the file size after downloading and report issues in the Forum.',
         'IPv6 直链': 'IPv6 direct',
         'IPv6 网络下更快': 'Faster on IPv6 networks',
         '需 IPv6 网络，点击仍可尝试': 'IPv6 required — click to try anyway',
@@ -818,7 +819,7 @@
         '网站开放': 'Site launch',
 
         // 页面副标题与公告字段
-        '聊天室与论坛，交流长途旅行模组与游戏资源。': 'Chat and forum for TLD mods and game resources.',
+        '论坛，交流长途旅行模组与游戏资源。': 'Forum for TLD mods and game resources.',
         '关于我们与官方交流群。': 'About us and the official QQ group.',
         '网站': 'Site',
         '读自主板 ACPI 传感器，空载时偏低，与 BIOS 里的核心温度有差距': 'Read from the motherboard ACPI sensor; lower than the BIOS core temperature when idle',

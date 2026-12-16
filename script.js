@@ -302,6 +302,8 @@
     var authPane = document.getElementById('authPane');
     var chatPane = document.getElementById('chatPane');
     if (!authPane || !chatPane) return;
+    // 聊天板块暂时隐藏，保留代码以后可恢复
+    var CHAT_ENABLED = false;
 
     var loginTab = document.getElementById('loginTab');
     var registerTab = document.getElementById('registerTab');
@@ -335,7 +337,9 @@
         chatPane.style.display = showAuth ? 'none' : 'flex';
         if (annForm) annForm.style.display = (!showAuth && isAdmin()) ? 'flex' : 'none';
         if (!showAuth) {
-            startPolling();
+            if (CHAT_ENABLED) startPolling();
+            else stopPolling();
+            activateForum();
         } else {
             stopPolling();
         }
@@ -521,9 +525,11 @@
     function enterChat(username) {
         window.dispatchEvent(new Event('authchange'));
         setAuthVisible(false);
-        lastId = 0;
-        chatMessages.innerHTML = '';
-        loadMessages();
+        if (CHAT_ENABLED) {
+            lastId = 0;
+            chatMessages.innerHTML = '';
+            loadMessages();
+        }
     }
 
     function escapeHtml(str) {
@@ -659,12 +665,22 @@
         postForm.style.display = 'none';
     });
 
-    tabChat.addEventListener('click', function() {
-        tabChat.classList.add('active');
-        tabForum.classList.remove('active');
-        chatView.style.display = '';
-        forumView.style.display = 'none';
-    });
+    function activateForum() {
+        if (tabForum) tabForum.classList.add('active');
+        if (tabChat) tabChat.classList.remove('active');
+        if (chatView) chatView.style.display = 'none';
+        if (forumView) forumView.style.display = '';
+        if (forumList) loadPosts();
+    }
+
+    if (CHAT_ENABLED) {
+        tabChat.addEventListener('click', function() {
+            tabChat.classList.add('active');
+            tabForum.classList.remove('active');
+            chatView.style.display = '';
+            forumView.style.display = 'none';
+        });
+    }
 
     tabForum.addEventListener('click', function() {
         tabForum.classList.add('active');
@@ -755,6 +771,7 @@
         }).join('');
     }
 
+    // 聊天室 已隐藏
     function tagClick(e) {
         var chip = e.target.closest('.tag-chip');
         if (!chip) return;
