@@ -80,6 +80,7 @@
                 '<button class="bz-icon-btn" id="themeToggle" type="button" aria-label="切换深浅色"></button>' +
                 '<button class="bz-icon-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>' +
                 '<a class="bz-login" id="topLoginBtn" href="' + base + 'login.html">登录</a>' +
+                '<a class="bz-account" id="topAccount" href="' + base + 'profile.html" style="display:none;" aria-label="我的账号"></a>' +
             '</div>' +
         '</div>' +
         '<nav class="bz-navmenu" aria-label="导航">' +
@@ -109,49 +110,99 @@
 
     aside.innerHTML = bzHomeHtml;
 
-    // 顶栏登录按钮：已登录就隐藏，退出登录后再显示
+    // 顶栏账号区：未登录显示「登录」；已登录显示头像（有才显示）+ 用户名
     (function bindTopLogin() {
-        function sync() {
-            var btn = aside.querySelector('#topLoginBtn');
-            if (!btn) return;
-            var logged = false;
-            try { logged = !!localStorage.getItem('chat_token'); } catch (e) {}
-            btn.style.display = logged ? 'none' : '';
+        function escHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-        sync();
-        window.addEventListener('authchange', sync);
-
-        // 页面加载完成后校验一次 token，过期或失效时恢复登录按钮
-        document.addEventListener('DOMContentLoaded', function () {
-            var tk = '';
-            try { tk = localStorage.getItem('chat_token') || ''; } catch (e) {}
-            if (!tk) return;
-            var api = window.__apiUrl ? window.__apiUrl('/api/me') : '';
-            if (!api) {
+        function imgUrl(u) {
+            if (!u) return '';
+            if (typeof window.__apiUrl === 'function') return window.__apiUrl(u);
+            if (u.charAt(0) === '/' && u.charAt(1) !== '/') {
                 var h = (location.hostname || '').toLowerCase();
-                api = (h === 'znine.fun' || h === 'www.znine.fun' || h === 'ksny2025.github.io')
-                    ? 'https://api.znine.fun:54037/api/me' : '/api/me';
+                if (h === 'znine.fun' || h === 'www.znine.fun' || h === 'ksny2025.github.io') {
+                    return 'https://api.znine.fun:54037' + u;
+                }
             }
-            fetch(api, { headers: { 'Authorization': 'Bearer ' + tk } })
+            return u;
+        }
+        function meApi() {
+            if (window.__apiUrl) return window.__apiUrl('/api/me');
+            var h = (location.hostname || '').toLowerCase();
+            return (h === 'znine.fun' || h === 'www.znine.fun' || h === 'ksny2025.github.io')
+                ? 'https://api.znine.fun:54037/api/me' : '/api/me';
+        }
+        var meFetched = false;
+
+        function render(logged) {
+            var btn = aside.querySelector('#topLoginBtn');
+            var acc = aside.querySelector('#topAccount');
+            if (btn) {
+                if (logged) btn.style.setProperty('display', 'none', 'important');
+                else btn.style.removeProperty('display');
+            }
+            if (!acc) return;
+            if (!logged) {
+                acc.style.display = 'none';
+                acc.innerHTML = '';
+                return;
+            }
+            var name = '', avatar = '';
+            try {
+                name = localStorage.getItem('chat_username') || '';
+                avatar = localStorage.getItem('chat_avatar') || '';
+            } catch (e) {}
+            var html = '';
+            if (avatar) html += '<img class="bz-account-avatar" src="' + escHtml(imgUrl(avatar)) + '" alt="">';
+            html += '<span class="bz-account-name">' + escHtml(name || '我的账号') + '</span>';
+            acc.innerHTML = html;
+            acc.className = 'bz-account' + (avatar ? ' has-avatar' : '');
+            acc.title = name ? ('已登录：' + name) : '我的账号';
+            acc.style.display = 'inline-flex';
+        }
+
+        function fetchMe(tk) {
+            meFetched = true;
+            fetch(meApi(), { headers: { 'Authorization': 'Bearer ' + tk } })
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
                     if (res && res.ok) {
                         try {
                             if (res.username) localStorage.setItem('chat_username', res.username);
+                            localStorage.setItem('chat_avatar', res.avatar || '');
                             localStorage.setItem('chat_admin', res.is_admin ? '1' : '0');
                         } catch (e) {}
-                        try { window.dispatchEvent(new Event('authchange')); } catch (e) {}
+                        render(true);
                         return;
                     }
                     try {
                         localStorage.removeItem('chat_token');
                         localStorage.removeItem('chat_username');
                         localStorage.removeItem('chat_admin');
+                        localStorage.removeItem('chat_avatar');
                     } catch (e) {}
-                    sync();
+                    render(false);
                 })
-                .catch(function () {});
-        });
+                .catch(function () { meFetched = false; });
+        }
+
+        function sync() {
+            var tk = '';
+            try { tk = localStorage.getItem('chat_token') || ''; } catch (e) {}
+            if (!tk) {
+                try { localStorage.removeItem('chat_avatar'); } catch (e) {}
+                meFetched = false;
+                render(false);
+                return;
+            }
+            render(true);
+            if (!meFetched) fetchMe(tk);
+        }
+
+        sync();
+        window.addEventListener('authchange', sync);
     })();
 
     // 「分类浏览」面板
