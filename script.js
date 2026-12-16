@@ -1955,6 +1955,21 @@
     // ---- 上传 / 编辑弹窗 ----
     var FIELD_IDS = ['swName', 'swDesc', 'swVersion', 'swDate', 'swSize', 'swAuthor',
                      'swUrl', 'swPan', 'swQuark', 'swPan123', 'swBaidu'];
+    var ADV_IDS = ['swDetail', 'swShots', 'swVideo', 'swInstall', 'swNotice',
+                   'swHoursMain', 'swHoursSide', 'swHoursFull',
+                   'swMinOs', 'swMinCpu', 'swMinRam', 'swMinDisk', 'swMinOther',
+                   'swRecOs', 'swRecCpu', 'swRecRam', 'swRecDisk', 'swRecOther', 'swTags'];
+
+    function advVal(id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+    }
+
+    function advLines(id) {
+        var el = document.getElementById(id);
+        if (!el) return [];
+        return el.value.split(/\r?\n/).map(function(x) { return x.trim(); }).filter(Boolean);
+    }
 
     function todayStr() {
         var d = new Date();
@@ -1978,6 +1993,14 @@
             var el = document.getElementById(id);
             if (el) el.value = '';
         });
+        ADV_IDS.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        var hiddenBoxes = document.querySelectorAll('#swHiddenBox input[name="swHidden"]');
+        for (var hi = 0; hi < hiddenBoxes.length; hi++) hiddenBoxes[hi].checked = false;
+        var advReset = document.getElementById('swAdv');
+        if (advReset) advReset.open = false;
         var catReset = document.getElementById('swCat');
         if (catReset) catReset.value = CATS[0];
         var subReset = document.getElementById('swSub');
@@ -2015,6 +2038,41 @@
                 imgThumb.src = im ? im.src : item.image;
                 imgPreview.style.display = 'flex';
             }
+            // 详情页扩展字段
+            var setAdv = function(id, val) {
+                var el = document.getElementById(id);
+                if (el) el.value = val == null ? '' : val;
+            };
+            setAdv('swDetail', item.detail || '');
+            setAdv('swShots', Array.isArray(item.shots) ? item.shots.join('\n') : (item.shots || ''));
+            setAdv('swVideo', item.video || '');
+            setAdv('swInstall', Array.isArray(item.install_steps) ? item.install_steps.join('\n') : (item.install_steps || ''));
+            setAdv('swNotice', item.notice || '');
+            var hrs = item.hours || {};
+            setAdv('swHoursMain', hrs.main || '');
+            setAdv('swHoursSide', hrs.side || '');
+            setAdv('swHoursFull', hrs.full || '');
+            var sr = item.sysreq || {};
+            var sMin = sr.min || {};
+            var sRec = sr.rec || {};
+            setAdv('swMinOs', sMin['系统'] || '');
+            setAdv('swMinCpu', sMin['处理器'] || '');
+            setAdv('swMinRam', sMin['运行内存'] || '');
+            setAdv('swMinDisk', sMin['存储空间'] || '');
+            setAdv('swMinOther', sMin['其他'] || '');
+            setAdv('swRecOs', sRec['系统'] || '');
+            setAdv('swRecCpu', sRec['处理器'] || '');
+            setAdv('swRecRam', sRec['运行内存'] || '');
+            setAdv('swRecDisk', sRec['存储空间'] || '');
+            setAdv('swRecOther', sRec['其他'] || '');
+            setAdv('swTags', Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''));
+            var hid = Array.isArray(item.hidden) ? item.hidden : [];
+            var boxes = document.querySelectorAll('#swHiddenBox input[name="swHidden"]');
+            for (var bi = 0; bi < boxes.length; bi++) {
+                boxes[bi].checked = hid.indexOf(boxes[bi].value) !== -1;
+            }
+            var advBox = document.getElementById('swAdv');
+            if (advBox) advBox.open = true;
         } else {
             document.getElementById('swAuthor').value = isAdmin() ? 'BENBAIJIE' : getUsername();
             document.getElementById('swDate').value = todayStr();
@@ -2030,7 +2088,8 @@
 
     // 上传/编辑弹窗里是否已有用户填写的内容
     function modalHasDraft() {
-        var ids = ['swName', 'swDesc', 'swVersion', 'swSize', 'swUrl', 'swPan', 'swQuark', 'swPan123', 'swBaidu'];
+        var ids = ['swName', 'swDesc', 'swVersion', 'swSize', 'swUrl', 'swPan', 'swQuark', 'swPan123', 'swBaidu',
+                   'swDetail', 'swShots', 'swVideo', 'swInstall', 'swNotice', 'swTags'];
         for (var i = 0; i < ids.length; i++) {
             var el = document.getElementById(ids[i]);
             if (el && el.value.trim()) return true;
@@ -2237,7 +2296,35 @@
             baidu: '',
             category: (document.getElementById('swCat') || {}).value || CATS[0],
             sub: ((document.getElementById('swCat') || {}).value === '长途旅行') ? ((document.getElementById('swSub') || {}).value || TLD_SUBS[0]) : '',
-            image: image
+            image: image,
+            detail: advVal('swDetail'),
+            shots: advLines('swShots'),
+            video: advVal('swVideo'),
+            install_steps: advLines('swInstall'),
+            notice: advVal('swNotice'),
+            tags: advVal('swTags').split(/[,，\n]/).map(function(x) { return x.trim(); }).filter(Boolean),
+            hours: {
+                main: advVal('swHoursMain'),
+                side: advVal('swHoursSide'),
+                full: advVal('swHoursFull')
+            },
+            sysreq: {
+                min: {
+                    '系统': advVal('swMinOs'),
+                    '处理器': advVal('swMinCpu'),
+                    '运行内存': advVal('swMinRam'),
+                    '存储空间': advVal('swMinDisk'),
+                    '其他': advVal('swMinOther')
+                },
+                rec: {
+                    '系统': advVal('swRecOs'),
+                    '处理器': advVal('swRecCpu'),
+                    '运行内存': advVal('swRecRam'),
+                    '存储空间': advVal('swRecDisk'),
+                    '其他': advVal('swRecOther')
+                }
+            },
+            hidden: Array.prototype.slice.call(document.querySelectorAll('#swHiddenBox input[name="swHidden"]:checked')).map(function(cb) { return cb.value; })
         };
         if (isAdmin()) {
             payload.url = document.getElementById('swUrl').value;
