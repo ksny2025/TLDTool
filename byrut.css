@@ -3701,6 +3701,163 @@ html[data-theme] body:not(.bz-home) .token-link {
     color: var(--br-ink-3) !important;
 }
 
+/* ---------- 17. 上传/编辑弹窗：详情页扩展字段 ---------- */
+html[data-theme] body.bz-home .dl-modal {
+    width: min(720px, 94vw) !important;
+    max-width: 720px !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    padding: 22px 24px !important;
+    background: var(--br-card) !important;
+    border: 0 !important;
+    border-radius: var(--br-r) !important;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35) !important;
+}
+
+html[data-theme] body.bz-home .dl-adv {
+    margin: 4px 0 14px;
+    padding: 0;
+    background: var(--br-soft);
+    border: 1px solid var(--br-line);
+    border-radius: var(--br-r-md);
+    overflow: hidden;
+}
+
+html[data-theme] body.bz-home .dl-adv > summary {
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--br-ink);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+html[data-theme] body.bz-home .dl-adv > summary::-webkit-details-marker {
+    display: none;
+}
+
+html[data-theme] body.bz-home .dl-adv > summary::after {
+    content: "展开";
+    float: right;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--br-ink-3);
+}
+
+html[data-theme] body.bz-home .dl-adv[open] > summary {
+    border-bottom: 1px solid var(--br-line);
+    background: var(--br-card);
+}
+
+html[data-theme] body.bz-home .dl-adv[open] > summary::after {
+    content: "收起";
+}
+
+html[data-theme] body.bz-home .dl-adv-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: var(--br-card);
+}
+
+html[data-theme] body.bz-home .dl-adv-sub {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid var(--br-line);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--br-black);
+}
+
+html[data-theme] body.bz-home .dl-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+}
+
+html[data-theme] body.bz-home .dl-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+html[data-theme] body.bz-home .dl-adv-body .dl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--br-ink-2);
+}
+
+html[data-theme] body.bz-home .dl-adv-body .dl-field input[type="text"],
+html[data-theme] body.bz-home .dl-adv-body .dl-field textarea {
+    width: 100%;
+    padding: 9px 12px !important;
+    background: var(--br-soft) !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--br-r-md) !important;
+    color: var(--br-ink) !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+html[data-theme] body.bz-home .dl-adv-body .dl-field input[type="text"]:focus,
+html[data-theme] body.bz-home .dl-adv-body .dl-field textarea:focus {
+    background: var(--br-card) !important;
+    border-color: var(--br-ink) !important;
+    box-shadow: 0 0 0 1px var(--br-ink) !important;
+    outline: none;
+}
+
+html[data-theme] body.bz-home .dl-adv-body .dl-img-hint {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--br-ink-3);
+}
+
+html[data-theme] body.bz-home .dl-hide-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 8px;
+    margin-top: 4px;
+}
+
+html[data-theme] body.bz-home .dl-hide-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    background: var(--br-soft);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--br-ink);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+html[data-theme] body.bz-home .dl-hide-grid input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--br-accent);
+}
+
+@media (max-width: 640px) {
+    html[data-theme] body.bz-home .dl-row,
+    html[data-theme] body.bz-home .dl-row-3 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    html[data-theme] body.bz-home .dl-hide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html[data-theme] body.bz-home *,
     html[data-theme] body.bz-home *::before,
