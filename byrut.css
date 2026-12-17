@@ -3919,6 +3919,47 @@ html[data-theme] body.bz-home .reply-login-tip .f-btn {
     margin: 0;
 }
 
+html[data-theme] body.bz-home .bz-trust-card {
+    margin-top: 18px !important;
+    padding: 20px 22px !important;
+    border-radius: var(--br-r-md) !important;
+    background: var(--br-card, #fff) !important;
+    border: 1px solid var(--br-line, #e6e6e6) !important;
+    border-left: 4px solid var(--br-accent, #63b814) !important;
+}
+
+html[data-theme] body.bz-home .bz-trust-card h2 {
+    margin: 0 0 12px !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: var(--br-ink, #1f2328) !important;
+}
+
+html[data-theme] body.bz-home .bz-trust-card p {
+    margin: 0 0 10px !important;
+    font-size: 14px !important;
+    line-height: 1.85 !important;
+    color: var(--br-ink-2, #444) !important;
+}
+
+html[data-theme] body.bz-home .bz-trust-card ul {
+    margin: 0 0 12px !important;
+    padding-left: 20px !important;
+    list-style: disc !important;
+}
+
+html[data-theme] body.bz-home .bz-trust-card li {
+    margin: 6px 0 !important;
+    font-size: 14px !important;
+    line-height: 1.8 !important;
+    color: var(--br-ink-2, #444) !important;
+}
+
+html[data-theme] body.bz-home .bz-trust-card a {
+    color: var(--br-accent-ink, #4b8f0d) !important;
+    text-decoration: underline;
+}
+
 html[data-theme] body.bz-home .bz-upd-tag {
     display: inline-flex !important;
     align-items: center;
