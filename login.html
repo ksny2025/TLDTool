@@ -112,6 +112,13 @@
     .code-btn:disabled { opacity: .55; cursor: not-allowed; }
     .code-btn:hover:not(:disabled) { border-color: var(--border-glow); }
 
+    .captcha-q {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        height: 44px; border-radius: 12px; letter-spacing: 1px;
+        border: 1px dashed var(--border-soft); background: rgba(255,255,255,0.04);
+        color: var(--text-main); font-size: 15px; font-weight: 600; user-select: none;
+    }
+
     .error {
         display: none; font-size: 12.5px; color: #e08c8c;
         background: rgba(224, 140, 140, 0.08);
@@ -227,6 +234,14 @@
                 <button type="button" data-toggle="regPassword">显示</button>
             </div>
         </div>
+        <div class="field">
+            <label for="regCaptcha">人机验证</label>
+            <div class="code-row">
+                <span class="captcha-q" id="captchaQuestion">加载中…</span>
+                <input id="regCaptcha" type="text" placeholder="填入答案" inputmode="numeric" autocomplete="off" style="max-width:130px;">
+                <button type="button" class="code-btn" id="captchaRefresh">换一题</button>
+            </div>
+        </div>
         <div class="field" id="codeField">
             <label for="regCode">邮箱验证码</label>
             <div class="code-row">
@@ -334,6 +349,35 @@
         });
     }
 
+    var captchaId = '';
+    var captchaQuestion = document.getElementById('captchaQuestion');
+    var captchaInput = document.getElementById('regCaptcha');
+
+    function loadCaptcha() {
+        captchaId = '';
+        captchaQuestion.textContent = '加载中…';
+        fetch(apiBase() + '/api/captcha', { cache: 'no-store' }).then(function (r) {
+            return r.json();
+        }).then(function (d) {
+            if (d && d.ok && d.captcha) {
+                captchaId = d.captcha.id;
+                captchaQuestion.textContent = d.captcha.question;
+            } else {
+                captchaQuestion.textContent = '点击换一题';
+            }
+        }).catch(function () {
+            captchaQuestion.textContent = '点击换一题';
+        });
+    }
+
+    function refreshCaptcha() {
+        if (captchaInput) captchaInput.value = '';
+        loadCaptcha();
+    }
+
+    document.getElementById('captchaRefresh').addEventListener('click', loadCaptcha);
+    loadCaptcha();
+
     function buildCallback(token, username) {
         var url = new URL(redirect, location.href);
         url.searchParams.set('token', token);
@@ -410,8 +454,15 @@
         var btn = this;
         var email = document.getElementById('regEmail').value.trim();
         if (!email) { showError('请先填写邮箱'); return; }
+        if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
         btn.disabled = true;
-        post('/api/send_code', { email: email, purpose: 'register' }).then(function (res) {
+        post('/api/send_code', {
+            email: email,
+            purpose: 'register',
+            captcha_id: captchaId,
+            captcha: captchaInput.value.trim()
+        }).then(function (res) {
+            refreshCaptcha();
             if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || '发送失败');
             codeSent = 60;
             btn.textContent = '已发送 (60s)';
@@ -443,12 +494,21 @@
         if (!username) { showError('请填写用户名'); return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('邮箱格式不正确'); return; }
         if (password.length < 6) { showError('密码至少 6 位'); return; }
+        if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
 
         var btn = document.getElementById('registerBtn');
         btn.disabled = true;
         btn.textContent = '注册中...';
 
-        post('/api/register', { username: username, email: email, password: password, code: code }).then(function (res) {
+        post('/api/register', {
+            username: username,
+            email: email,
+            password: password,
+            code: code,
+            captcha_id: captchaId,
+            captcha: captchaInput.value.trim()
+        }).then(function (res) {
+            refreshCaptcha();
             if (!res.data || !res.data.ok) {
                 var msg = (res.data && res.data.error) || '注册失败（HTTP ' + res.status + '）';
                 if (msg.indexOf('验证码') >= 0) {
