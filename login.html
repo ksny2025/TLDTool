@@ -112,12 +112,49 @@
     .code-btn:disabled { opacity: .55; cursor: not-allowed; }
     .code-btn:hover:not(:disabled) { border-color: var(--border-glow); }
 
-    .captcha-q {
-        flex: 1; display: flex; align-items: center; justify-content: center;
-        height: 44px; border-radius: 12px; letter-spacing: 1px;
-        border: 1px dashed var(--border-soft); background: rgba(255,255,255,0.04);
-        color: var(--text-main); font-size: 15px; font-weight: 600; user-select: none;
+    .slide-cap { max-width: 300px; }
+    .slide-stage {
+        position: relative; width: 100%; aspect-ratio: 300 / 160;
+        border-radius: 12px; overflow: hidden; background: #1b2233;
+        border: 1px solid var(--border-soft);
     }
+    .slide-bg { display: block; width: 100%; height: 100%; }
+    .slide-piece {
+        position: absolute; left: 0; top: 0; width: 15.33%;
+        pointer-events: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .5));
+    }
+    .slide-tip {
+        position: absolute; left: 10px; bottom: 8px; font-size: 11.5px;
+        color: rgba(255, 255, 255, .82); background: rgba(0, 0, 0, .35);
+        padding: 3px 8px; border-radius: 8px; pointer-events: none;
+    }
+    .slide-track {
+        position: relative; margin-top: 10px; height: 44px; border-radius: 12px;
+        background: rgba(255, 255, 255, .06); border: 1px solid var(--border-soft);
+        overflow: hidden;
+    }
+    .slide-fill {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+        background: rgba(90, 170, 255, .22); transition: background .15s;
+    }
+    .slide-handle {
+        position: absolute; left: 0; top: 0; height: 100%; width: 56px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 12px; background: var(--accent-cyan); color: #fff;
+        font-size: 18px; cursor: grab; user-select: none; touch-action: none;
+        transition: background .15s;
+    }
+    .slide-handle.dragging { cursor: grabbing; }
+    .slide-cap.is-ok .slide-fill { background: rgba(80, 200, 140, .32); }
+    .slide-cap.is-ok .slide-handle { background: #3fae7a; cursor: default; }
+    .slide-foot {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; margin-top: 8px;
+    }
+    .slide-status { font-size: 12px; color: var(--text-muted); }
+    .slide-status.ok { color: #6fd6a3; }
+    .slide-status.err { color: #e08c8c; }
+    .slide-foot .code-btn { height: 34px; font-size: 12px; }
 
     .error {
         display: none; font-size: 12.5px; color: #e08c8c;
@@ -235,11 +272,21 @@
             </div>
         </div>
         <div class="field">
-            <label for="regCaptcha">人机验证</label>
-            <div class="code-row">
-                <span class="captcha-q" id="captchaQuestion">加载中…</span>
-                <input id="regCaptcha" type="text" placeholder="填入答案" inputmode="numeric" autocomplete="off" style="max-width:130px;">
-                <button type="button" class="code-btn" id="captchaRefresh">换一题</button>
+            <label>人机验证</label>
+            <div class="slide-cap" id="slideCap">
+                <div class="slide-stage" id="slideStage">
+                    <img class="slide-bg" id="slideBg" alt="拼图背景">
+                    <img class="slide-piece" id="slidePiece" alt="拼图块">
+                    <span class="slide-tip" id="slideTip">拖动下方滑块，把拼图对准缺口</span>
+                </div>
+                <div class="slide-track" id="slideTrack">
+                    <span class="slide-fill" id="slideFill"></span>
+                    <span class="slide-handle" id="slideHandle" role="slider" tabindex="0" aria-label="拖动完成拼图">›</span>
+                </div>
+                <div class="slide-foot">
+                    <span class="slide-status" id="slideStatus"></span>
+                    <button type="button" class="code-btn" id="captchaRefresh">换一题</button>
+                </div>
             </div>
         </div>
         <div class="field" id="codeField">
@@ -364,34 +411,135 @@
         });
     }
 
-    var captchaId = '';
-    var captchaQuestion = document.getElementById('captchaQuestion');
-    var captchaInput = document.getElementById('regCaptcha');
+    var captchaMeta = null;
+    var captchaPass = '';
+    var slideX = 0;
+    var slideCap = document.getElementById('slideCap');
+    var slideStage = document.getElementById('slideStage');
+    var slideBg = document.getElementById('slideBg');
+    var slidePiece = document.getElementById('slidePiece');
+    var slideTip = document.getElementById('slideTip');
+    var slideTrack = document.getElementById('slideTrack');
+    var slideFill = document.getElementById('slideFill');
+    var slideHandle = document.getElementById('slideHandle');
+    var slideStatus = document.getElementById('slideStatus');
+
+    function setSlideStatus(text, cls) {
+        slideStatus.textContent = text || '';
+        slideStatus.className = 'slide-status' + (cls ? ' ' + cls : '');
+    }
+
+    function renderPiece() {
+        if (!captchaMeta) return;
+        var ratio = slideStage.clientWidth / captchaMeta.width;
+        slidePiece.style.width = (captchaMeta.piece_size * ratio) + 'px';
+        slidePiece.style.left = (slideX * ratio) + 'px';
+        slidePiece.style.top = (captchaMeta.y * ratio) + 'px';
+        var trackW = Math.max(1, slideTrack.clientWidth - slideHandle.offsetWidth);
+        var maxX = Math.max(1, captchaMeta.width - captchaMeta.piece_size);
+        var left = trackW * (slideX / maxX);
+        slideHandle.style.left = left + 'px';
+        slideFill.style.width = (left + slideHandle.offsetWidth) + 'px';
+    }
+
+    function resetSlider() {
+        slideX = 0;
+        captchaPass = '';
+        slideCap.classList.remove('is-ok');
+        slideHandle.style.cursor = '';
+        setSlideStatus('');
+        renderPiece();
+    }
 
     function loadCaptcha() {
-        captchaId = '';
-        captchaQuestion.textContent = '加载中…';
+        captchaMeta = null;
+        resetSlider();
+        slideTip.style.display = '';
+        slideTip.textContent = '加载中…';
         fetch(apiBase() + '/api/captcha', { cache: 'no-store' }).then(function (r) {
             return r.json();
         }).then(function (d) {
-            if (d && d.ok && d.captcha) {
-                captchaId = d.captcha.id;
-                captchaQuestion.textContent = d.captcha.question;
-            } else {
-                captchaQuestion.textContent = '点击换一题';
-            }
+            if (!d || !d.ok || !d.captcha) throw new Error('bad');
+            captchaMeta = d.captcha;
+            slideBg.src = captchaMeta.bg;
+            slidePiece.src = captchaMeta.piece;
+            slideTip.textContent = '拖动下方滑块，把拼图对准缺口';
+            renderPiece();
         }).catch(function () {
-            captchaQuestion.textContent = '点击换一题';
+            slideTip.textContent = '加载失败，点「换一题」重试';
         });
     }
 
-    function refreshCaptcha() {
-        if (captchaInput) captchaInput.value = '';
-        loadCaptcha();
+    var dragging = false;
+    var dragStart = 0;
+    var dragBase = 0;
+    var verifying = false;
+
+    function sliderMax() {
+        return captchaMeta ? captchaMeta.width - captchaMeta.piece_size : 1;
     }
 
+    function verifySlider() {
+        if (!captchaMeta || captchaPass || verifying) return;
+        verifying = true;
+        setSlideStatus('校验中…');
+        post('/api/captcha/verify', { id: captchaMeta.id, x: Math.round(slideX) }).then(function (res) {
+            verifying = false;
+            var d = (res && res.data) || {};
+            if (d.ok && d.pass) {
+                captchaPass = d.pass;
+                slideCap.classList.add('is-ok');
+                slideHandle.style.cursor = 'default';
+                setSlideStatus('验证通过', 'ok');
+                slideTip.style.display = 'none';
+            } else {
+                setSlideStatus('位置不对，请重试', 'err');
+                setTimeout(loadCaptcha, 800);
+            }
+        }).catch(function () {
+            verifying = false;
+            setSlideStatus('网络异常，请重试', 'err');
+        });
+    }
+
+    slideHandle.addEventListener('pointerdown', function (e) {
+        if (!captchaMeta || captchaPass) return;
+        dragging = true;
+        dragStart = e.clientX;
+        dragBase = slideX;
+        slideHandle.classList.add('dragging');
+        try { slideHandle.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+    });
+
+    window.addEventListener('pointermove', function (e) {
+        if (!dragging || !captchaMeta) return;
+        var trackW = Math.max(1, slideTrack.clientWidth - slideHandle.offsetWidth);
+        var dx = (e.clientX - dragStart) * (sliderMax() / trackW);
+        slideX = Math.max(0, Math.min(sliderMax(), dragBase + dx));
+        renderPiece();
+    });
+
+    window.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        slideHandle.classList.remove('dragging');
+        verifySlider();
+    });
+
+    window.addEventListener('pointercancel', function () {
+        if (!dragging) return;
+        dragging = false;
+        slideHandle.classList.remove('dragging');
+    });
+
+    window.addEventListener('resize', renderPiece);
     document.getElementById('captchaRefresh').addEventListener('click', loadCaptcha);
     loadCaptcha();
+
+    function refreshCaptcha() {
+        loadCaptcha();
+    }
 
     function buildCallback(token, username) {
         var url = new URL(redirect, location.href);
@@ -470,13 +618,12 @@
         var email = document.getElementById('regEmail').value.trim();
         if (!email) { showError('请先填写邮箱'); return; }
         if (!commonEmail(email)) { showError('仅支持常见邮箱：QQ、163、126、Gmail、Outlook 等'); return; }
-        if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
+        if (!captchaPass) { showError('请先完成滑动验证'); return; }
         btn.disabled = true;
         post('/api/send_code', {
             email: email,
             purpose: 'register',
-            captcha_id: captchaId,
-            captcha: captchaInput.value.trim()
+            captcha_pass: captchaPass
         }).then(function (res) {
             refreshCaptcha();
             if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || '发送失败');
@@ -511,7 +658,7 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('邮箱格式不正确'); return; }
         if (!commonEmail(email)) { showError('仅支持常见邮箱：QQ、163、126、Gmail、Outlook 等'); return; }
         if (password.length < 6) { showError('密码至少 6 位'); return; }
-        if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
+        if (!captchaPass) { showError('请先完成滑动验证'); return; }
 
         var btn = document.getElementById('registerBtn');
         btn.disabled = true;
@@ -522,8 +669,7 @@
             email: email,
             password: password,
             code: code,
-            captcha_id: captchaId,
-            captcha: captchaInput.value.trim()
+            captcha_pass: captchaPass
         }).then(function (res) {
             refreshCaptcha();
             if (!res.data || !res.data.ok) {
