@@ -224,8 +224,8 @@
             <input id="regName" type="text" placeholder="最多 20 个字" autocomplete="nickname" required>
         </div>
         <div class="field">
-            <label for="regEmail">邮箱</label>
-            <input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <label for="regEmail">邮箱（仅支持 QQ / 163 / 126 / Gmail / Outlook 等常见邮箱）</label>
+            <input id="regEmail" type="email" placeholder="you@qq.com" autocomplete="email" required>
         </div>
         <div class="field">
             <label for="regPassword">密码</label>
@@ -338,6 +338,21 @@
             btn.textContent = on ? '隐藏' : '显示';
         });
     });
+
+    // 与后端保持一致：只允许常见邮箱服务商，挡住一次性/批量邮箱
+    var COMMON_MAIL = ['qq.com', 'foxmail.com', 'vip.qq.com', '163.com', 'vip.163.com', '126.com',
+        'yeah.net', '139.com', '189.cn', 'sina.com', 'sina.cn', 'sohu.com', 'aliyun.com',
+        '21cn.com', 'tom.com', 'wo.cn', '189.com', 'gmail.com', 'outlook.com', 'hotmail.com',
+        'live.com', 'msn.com', 'yahoo.com', 'ymail.com', 'icloud.com', 'me.com',
+        'protonmail.com', 'proton.me', 'gmx.com', 'mail.com', 'yandex.com', 'mail.ru',
+        'aol.com', 'zoho.com'];
+
+    function commonEmail(email) {
+        var domain = String(email || '').split('@').pop().toLowerCase();
+        if (!domain) return false;
+        if (COMMON_MAIL.indexOf(domain) >= 0) return true;
+        return COMMON_MAIL.some(function (d) { return domain === d || domain.slice(-(d.length + 1)) === '.' + d; });
+    }
 
     function post(url, body) {
         return fetch(apiBase() + url, {
@@ -454,6 +469,7 @@
         var btn = this;
         var email = document.getElementById('regEmail').value.trim();
         if (!email) { showError('请先填写邮箱'); return; }
+        if (!commonEmail(email)) { showError('仅支持常见邮箱：QQ、163、126、Gmail、Outlook 等'); return; }
         if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
         btn.disabled = true;
         post('/api/send_code', {
@@ -493,6 +509,7 @@
 
         if (!username) { showError('请填写用户名'); return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('邮箱格式不正确'); return; }
+        if (!commonEmail(email)) { showError('仅支持常见邮箱：QQ、163、126、Gmail、Outlook 等'); return; }
         if (password.length < 6) { showError('密码至少 6 位'); return; }
         if (!captchaId || !captchaInput.value.trim()) { showError('请先填写人机验证答案'); return; }
 
