@@ -1068,7 +1068,31 @@
     var activeCat = '全部';
     var homeCatMode = '全部';
     var homeSortMode = 'new';
-    var CATS = ['工具', '游戏', 'apk', '文件', '软件'];
+    var CATS = ['游戏', '软件', '工具', 'apk', '文件', '模组', '存档', '插件', '驱动',
+                '系统镜像', '办公', '影音', '图像', '开发', '安全', '教程', '长途旅行'];
+
+    // 分区下拉：按当前分类列表重建，保留原来选中的项
+    function fillCatSelect(keep) {
+        var el = document.getElementById('swCat');
+        if (!el) return;
+        var want = keep || el.value || CATS[0];
+        el.innerHTML = CATS.map(function(c) {
+            return '<option value="' + esc(c) + '">' + esc(T(c)) + '</option>';
+        }).join('');
+        el.value = CATS.indexOf(want) !== -1 ? want : CATS[0];
+        syncSwSubField();
+    }
+
+    // 分区列表以服务端为准（管理员可以自己加），接口不通时用本地默认值
+    function loadCategories() {
+        fetch('/api/categories').then(function(r) { return r.json(); }).then(function(res) {
+            if (!res || !res.ok || !res.categories || !res.categories.length) return;
+            CATS = res.categories.slice();
+            fillCatSelect();
+            render();
+        }).catch(function() {});
+    }
+
     var TLD_SUBS = ['模组', '存档'];
     var viewedIds = {};
     // 同一标签页内已浏览过的资源要跨页面切换保留，避免来回切页重复计数
@@ -2076,6 +2100,7 @@
         var advReset = document.getElementById('swAdv');
         if (advReset) advReset.open = false;
         var catReset = document.getElementById('swCat');
+        fillCatSelect(CATS[0]);
         if (catReset) catReset.value = CATS[0];
         var subReset = document.getElementById('swSub');
         if (subReset) subReset.value = TLD_SUBS[0];
@@ -2102,6 +2127,7 @@
             modalTitle.textContent = T('编辑资源');
             saveBtn.textContent = T('保存修改');
             var catEl = document.getElementById('swCat');
+            fillCatSelect(item.category);
             if (catEl) catEl.value = CATS.indexOf(item.category) !== -1 ? item.category : CATS[0];
             var subEl = document.getElementById('swSub');
             if (subEl) subEl.value = TLD_SUBS.indexOf(item.sub) !== -1 ? item.sub : TLD_SUBS[0];
@@ -2221,6 +2247,27 @@
         if (f) f.style.display = (swCatEl && swCatEl.value === '长途旅行') ? '' : 'none';
     }
     if (swCatEl) swCatEl.addEventListener('change', syncSwSubField);
+    // 管理员可以在上传/编辑时直接新增分区
+    var swCatAddBtn = document.getElementById('swCatAdd');
+    if (swCatAddBtn) {
+        if (isAdmin()) swCatAddBtn.style.display = '';
+        swCatAddBtn.addEventListener('click', function() {
+            var name = window.prompt('输入新的分区名称（最多 12 个字）');
+            if (!name) return;
+            name = name.trim();
+            if (!name) return;
+            apiPost('/api/category_add', { token: getToken(), name: name }).then(function(res) {
+                if (res && res.ok && res.categories) {
+                    CATS = res.categories.slice();
+                    fillCatSelect(name);
+                    render();
+                    toast('已添加分区：' + name);
+                } else {
+                    toast((res && res.error) || '添加失败');
+                }
+            }).catch(function() { toast('无法连接服务器'); });
+        });
+    }
     var swCancelBtn = document.getElementById('swCancelBtn');
     if (swCancelBtn) swCancelBtn.addEventListener('click', closeModal);
     if (modal) modal.addEventListener('click', function(e) {
@@ -3077,6 +3124,7 @@
 
     loadSettings();
     if (profileActive()) loadProfileMe();
+    loadCategories();
     load();
 })();
 
