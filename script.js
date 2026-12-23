@@ -1404,7 +1404,8 @@
             var c = s.category || '其他';
             counts[c] = (counts[c] || 0) + 1;
         });
-        var cats = ['全部'].concat(CATS);
+        // 只显示已经有资源的分类；空分类（包括刚新增还没上传的）不占位置
+        var cats = ['全部'].concat(CATS.filter(function(c) { return (counts[c] || 0) > 0; }));
         chipsBox.innerHTML = cats.map(function(c) {
             var n = (c === '全部') ? items.length : (counts[c] || 0);
             return '<button type="button" class="tld-chip' + (activeCat === c ? ' active' : '')
@@ -1701,7 +1702,9 @@
         if (homeCats) {
             homeCats.innerHTML = '<button type="button" class="portal-cat" data-cat="">'
                 + '<span>' + T('全部') + '</span><b>' + siteList.length + '</b></button>'
-                + CATS.map(function(c) {
+                + CATS.filter(function(c) {
+                    return list.some(function(s) { return (s.category || '') === c; });
+                }).map(function(c) {
                     var n = list.filter(function(s) { return (s.category || '') === c; }).length;
                     return '<button type="button" class="portal-cat" data-cat="' + esc(c) + '">'
                          + '<span>' + esc(T(c)) + '</span><b>' + n + '</b></button>';
