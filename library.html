@@ -22,11 +22,26 @@
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=10">
     <link rel="stylesheet" href="bz-page.css?v=21">
-    <link rel="stylesheet" href="byrut.css?v=6">
+    <link rel="stylesheet" href="byrut.css?v=7">
     <style>
         /* 资源库页面内已有搜索框，隐藏顶栏那个重复的 */
         body[data-nav="library"] .bz-search,
         html[data-theme] body[data-nav="library"] .bz-search { display: none !important; }
+        /* 顶部标签栏已去掉，内容区放开一些，卡片也跟着放大 */
+        html[data-theme] body[data-nav="library"] .bz-wrap { max-width: 1360px !important; }
+        html[data-theme] body.bz-home #download-page.bz-lib .download-grid {
+            width: 100% !important;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+            gap: 26px 18px !important;
+        }
+        html[data-theme] body[data-nav="library"] .bz-headcat { margin-bottom: 18px; }
+        @media (max-width: 860px) {
+            html[data-theme] body[data-nav="library"] .bz-wrap { max-width: 100% !important; }
+            html[data-theme] body.bz-home #download-page.bz-lib .download-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+                gap: 20px 10px !important;
+            }
+        }
     </style>
 </head>
 <body data-nav="library" data-has-app data-keep-title class="bz-home">
@@ -44,12 +59,6 @@
                 <span class="bz-sub" id="dlTotal">共 0 个资源</span>
             </div>
             <div class="bz-panel">
-                <div class="dl-tabs" role="tablist">
-                    <button type="button" class="dl-tab active" id="dlTabSite" role="tab" aria-selected="true">网站资源</button>
-                    <button type="button" class="dl-tab" id="dlTabMods" role="tab" aria-selected="false">长途旅行模组下载</button>
-                    <button type="button" class="dl-tab" id="dlTabLoader" role="tab" aria-selected="false" style="display:none;" hidden>模组加载器</button>
-                    <button type="button" class="dl-tab" id="dlTabShare" role="tab" aria-selected="false">玩家分享</button>
-                </div>
 
                 <div id="siteResView">
                 <div class="dl-toolbar">
@@ -401,7 +410,7 @@
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261224b"></script>
-<script src="script.js?v=20261224b"></script>
+<script src="layout.js?v=20261225c"></script>
+<script src="script.js?v=20261225c"></script>
 </body>
 </html>

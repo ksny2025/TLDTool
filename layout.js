@@ -87,9 +87,24 @@
         '<nav class="bz-navmenu" aria-label="导航">' +
             '<div class="bz-catmenu">' +
                 bzNavLink('home', 'index.html', '最新上架', 'star') +
-                bzNavLink('library', 'library.html', '资源库', 'grid') +
+                /* 资源库改成下拉：不再直接跳页面，先让人选是网站资源还是模组 / 玩家分享 */
+                '<button type="button" class="bz-navlib-btn' + (active === 'library' ? ' is-on' : '') + '"' +
+                    ' id="bzLibBtn" aria-haspopup="true" aria-expanded="false" aria-controls="bzLibMenu">' +
+                    bzIcon('grid') + '<span>资源库</span>' +
+                    '<svg class="bz-navlib-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+                        ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<path d="M6 9l6 6 6-6"/></svg>' +
+                '</button>' +
                 bzNavLink('chat', 'chat.html', '论坛', 'forum') +
                 bzNavLink('profile', 'profile.html', '我的', 'user') +
+            '</div>' +
+            '<div class="bz-libmenu" id="bzLibMenu" role="menu" aria-label="资源库内容">' +
+                '<a role="menuitem" href="' + base + 'library.html">' +
+                    bzIcon('grid') + '<span>网站资源</span></a>' +
+                '<a role="menuitem" href="' + base + 'library.html?tab=mods">' +
+                    bzIcon('flame') + '<span>长途旅行模组</span></a>' +
+                '<a role="menuitem" href="' + base + 'library.html?tab=share">' +
+                    bzIcon('user') + '<span>玩家分享</span></a>' +
             '</div>' +
             '<div class="bz-mega-wrap">' +
                 '<button type="button" class="bz-mega-btn" id="bzMegaBtn" aria-expanded="false" aria-controls="bzMega">' +
@@ -228,6 +243,39 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') setOpen(false);
         });
+    })();
+
+    // 「资源库」下拉菜单
+    (function bindBzLibMenu() {
+        var btn = aside.querySelector('#bzLibBtn');
+        var menu = aside.querySelector('#bzLibMenu');
+        if (!btn || !menu) return;
+        function setOpen(v) {
+            menu.classList.toggle('is-open', v);
+            btn.classList.toggle('is-open', v);
+            btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+            if (v) {
+                // 面板放在导航条里（不能放进会横向滚动的 .bz-catmenu，否则被裁掉），
+                // 打开时按按钮的实际位置对齐
+                var nav = btn.closest('.bz-navmenu');
+                var left = btn.offsetLeft - (nav ? nav.scrollLeft : 0);
+                var max = (nav ? nav.clientWidth : 0) - menu.offsetWidth - 8;
+                menu.style.left = Math.max(8, Math.min(left, max > 0 ? max : left)) + 'px';
+            }
+        }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(!menu.classList.contains('is-open'));
+        });
+        document.addEventListener('click', function (e) {
+            if (!menu.classList.contains('is-open')) return;
+            if (menu.contains(e.target) || btn.contains(e.target)) return;
+            setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
+        });
+        window.addEventListener('resize', function () { setOpen(false); });
     })();
 
     // 深浅色切换 + 顶栏高度同步（避免固定顶栏遮住内容）

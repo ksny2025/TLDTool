@@ -503,6 +503,114 @@ html[data-theme] body.bz-home .bz-catmenu a.is-on {
     background: var(--br-nav-ink-2) !important;
 }
 
+/* ===== 资源库下拉菜单：点一下先选内容，再进页面 ===== */
+html[data-theme] body.bz-home .bz-navmenu {
+    position: relative;
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 34px !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--br-r-md) !important;
+    background: transparent !important;
+    color: var(--br-nav-ink) !important;
+    font-family: inherit;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: .5px !important;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color .15s ease, background-color .15s ease;
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex: none;
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn .bz-navlib-caret {
+    width: 14px !important;
+    height: 14px !important;
+    transition: transform .2s ease;
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn:hover,
+html[data-theme] body.bz-home .bz-navlib-btn.is-open {
+    color: var(--br-nav-ink-2) !important;
+    background: rgba(0, 0, 0, .06) !important;
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn.is-open .bz-navlib-caret {
+    transform: rotate(180deg);
+}
+
+html[data-theme] body.bz-home .bz-navlib-btn.is-on {
+    color: var(--br-nav-bg) !important;
+    background: var(--br-nav-ink-2) !important;
+}
+
+html[data-theme] body.bz-home .bz-libmenu {
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 8px;
+    z-index: 90;
+    display: none;
+    min-width: 196px;
+    padding: 8px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .05);
+}
+
+html[data-theme] body.bz-home .bz-libmenu.is-open {
+    display: block;
+}
+
+html[data-theme] body.bz-home .bz-libmenu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    color: var(--br-nav-ink-2) !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+html[data-theme] body.bz-home .bz-libmenu a svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    opacity: .78;
+}
+
+html[data-theme] body.bz-home .bz-libmenu a:hover {
+    background: rgba(0, 0, 0, .06);
+}
+
+html[data-theme="dark"] body.bz-home .bz-libmenu {
+    background: #1d1d20;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+html[data-theme="dark"] body.bz-home .bz-libmenu a {
+    color: #ececee !important;
+}
+
+html[data-theme="dark"] body.bz-home .bz-libmenu a:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+
 html[data-theme] body.bz-home .bz-mega-wrap {
     margin-left: auto;
     display: flex;

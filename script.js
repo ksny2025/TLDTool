@@ -3161,7 +3161,7 @@
     var pager = document.getElementById('tldPager');
     var imgSelect = document.getElementById('tldImgSelect');
     var srcSelect = document.getElementById('tldSourceSelect');
-    if (!tabMods || !grid) return;
+    if (!grid || !viewSite) return;
 
     function T(s) { return window.T ? window.T(s) : s; }
 
@@ -3589,32 +3589,57 @@
         }
     });
 
-    // ---- Tab 切换 ----
+    // ---- 视图切换 ----
+    // 顶部标签栏已经去掉，改由顶栏「资源库」下拉决定：?tab=mods / ?tab=share，
+    // 不带参数就是网站资源
+    var PAGE_TITLE = {
+        site: { h1: '资源库', crumb: '资源库' },
+        mods: { h1: '长途旅行模组', crumb: '长途旅行模组' },
+        share: { h1: '玩家分享', crumb: '玩家分享' }
+    };
+
+    function setPageTitle(which) {
+        var t = PAGE_TITLE[which] || PAGE_TITLE.site;
+        var h1 = document.querySelector('.bz-headcat h1');
+        if (h1) h1.textContent = T(t.h1);
+        var crumb = document.querySelector('.bz-crumb span:last-child');
+        if (crumb && !crumb.classList.contains('sep')) crumb.textContent = T(t.crumb);
+        var total = document.getElementById('dlTotal');
+        if (total) total.style.display = which === 'site' ? '' : 'none';
+        document.title = T(t.h1) + ' - BENBAIJIE 资源下载站';
+    }
+
     function switchTab(which) {
         var toSite = which === 'site';
         var toMods = which === 'mods';
         var toLoader = which === 'loader';
         var toShare = which === 'share';
-        tabSite.classList.toggle('active', toSite);
-        tabMods.classList.toggle('active', toMods);
-        tabLoader.classList.toggle('active', toLoader);
-        if (tabShare) tabShare.classList.toggle('active', toShare);
-        tabSite.setAttribute('aria-selected', String(toSite));
-        tabMods.setAttribute('aria-selected', String(toMods));
-        tabLoader.setAttribute('aria-selected', String(toLoader));
-        if (tabShare) tabShare.setAttribute('aria-selected', String(toShare));
+        if (tabSite) { tabSite.classList.toggle('active', toSite); tabSite.setAttribute('aria-selected', String(toSite)); }
+        if (tabMods) { tabMods.classList.toggle('active', toMods); tabMods.setAttribute('aria-selected', String(toMods)); }
+        if (tabLoader) { tabLoader.classList.toggle('active', toLoader); tabLoader.setAttribute('aria-selected', String(toLoader)); }
+        if (tabShare) { tabShare.classList.toggle('active', toShare); tabShare.setAttribute('aria-selected', String(toShare)); }
         viewSite.style.display = toSite ? '' : 'none';
-        siteTip.style.display = toSite ? '' : 'none';
-        viewMods.style.display = toMods ? '' : 'none';
-        viewLoader.style.display = toLoader ? '' : 'none';
+        if (siteTip) siteTip.style.display = toSite ? '' : 'none';
+        if (viewMods) viewMods.style.display = toMods ? '' : 'none';
+        if (viewLoader) viewLoader.style.display = toLoader ? '' : 'none';
         if (viewShare) viewShare.style.display = toShare ? '' : 'none';
         if (toMods && !loaded) loadMods();
         if (toLoader && window.__loaderInit) window.__loaderInit();
+        setPageTitle(which);
     }
-    tabSite.addEventListener('click', function() { switchTab('site'); });
-    tabMods.addEventListener('click', function() { switchTab('mods'); });
+    if (tabSite) tabSite.addEventListener('click', function() { switchTab('site'); });
+    if (tabMods) tabMods.addEventListener('click', function() { switchTab('mods'); });
     if (tabLoader) tabLoader.addEventListener('click', function() { switchTab('loader'); });
     if (tabShare) tabShare.addEventListener('click', function() { switchTab('share'); });
+
+    (function initViewFromUrl() {
+        var want = '';
+        try {
+            want = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
+        } catch (e) { want = ''; }
+        if (want !== 'mods' && want !== 'share' && want !== 'loader') want = 'site';
+        switchTab(want);
+    })();
 
     // ---- 搜索 ----
     var searchTimer = null;
