@@ -250,17 +250,21 @@
         var btn = aside.querySelector('#bzLibBtn');
         var menu = aside.querySelector('#bzLibMenu');
         if (!btn || !menu) return;
+        var openedAt = 0;
         function setOpen(v) {
             menu.classList.toggle('is-open', v);
             btn.classList.toggle('is-open', v);
             btn.setAttribute('aria-expanded', v ? 'true' : 'false');
             if (v) {
-                // 面板放在导航条里（不能放进会横向滚动的 .bz-catmenu，否则被裁掉），
-                // 打开时按按钮的实际位置对齐
-                var nav = btn.closest('.bz-navmenu');
-                var left = btn.offsetLeft - (nav ? nav.scrollLeft : 0);
-                var max = (nav ? nav.clientWidth : 0) - menu.offsetWidth - 8;
-                menu.style.left = Math.max(8, Math.min(left, max > 0 ? max : left)) + 'px';
+                openedAt = Date.now();
+                // 面板用 fixed 定位：手机版导航条是横向滚动容器（overflow 会裁掉绝对定位子元素），
+                // 固定定位才能浮在内容上面不被遮挡
+                var r = btn.getBoundingClientRect();
+                menu.style.top = Math.round(r.bottom + 6) + 'px';
+                var mw = menu.offsetWidth || 200;
+                var left = Math.round(r.left);
+                left = Math.max(8, Math.min(left, window.innerWidth - mw - 8));
+                menu.style.left = left + 'px';
             }
         }
         btn.addEventListener('click', function (e) {
@@ -275,6 +279,13 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') setOpen(false);
         });
+        // fixed 定位不跟随页面滚动，滚一下就收起，避免面板飘在别处
+        // （刚打开的 400ms 内不响应，防止手机上地址栏收起之类的滚动把菜单立刻关掉）
+        window.addEventListener('scroll', function () {
+            if (!menu.classList.contains('is-open')) return;
+            if (Date.now() - openedAt < 400) return;
+            setOpen(false);
+        }, { passive: true });
         window.addEventListener('resize', function () { setOpen(false); });
     })();
 

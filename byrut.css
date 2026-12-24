@@ -557,10 +557,10 @@ html[data-theme] body.bz-home .bz-navlib-btn.is-on {
 }
 
 html[data-theme] body.bz-home .bz-libmenu {
-    position: absolute;
-    top: calc(100% - 4px);
+    position: fixed;
+    top: 0;
     left: 8px;
-    z-index: 90;
+    z-index: 9999;
     display: none;
     min-width: 196px;
     padding: 8px;
