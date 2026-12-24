@@ -25,7 +25,8 @@
     <link rel="stylesheet" href="byrut.css?v=6">
     <style>
         /* 资源库页面内已有搜索框，隐藏顶栏那个重复的 */
-        body[data-nav="library"] .bz-search { display: none !important; }
+        body[data-nav="library"] .bz-search,
+        html[data-theme] body[data-nav="library"] .bz-search { display: none !important; }
     </style>
 </head>
 <body data-nav="library" data-has-app data-keep-title class="bz-home">
