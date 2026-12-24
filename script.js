@@ -4728,14 +4728,14 @@
     }
 
     load();
-    timer = setInterval(load, 5000);
+    timer = setInterval(load, 1000);
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
             clearInterval(timer);
             timer = null;
         } else if (!timer) {
             load();
-            timer = setInterval(load, 5000);
+            timer = setInterval(load, 1000);
         }
     });
 })();
