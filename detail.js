@@ -84,13 +84,22 @@
         if (els.views) els.views.textContent = num(current.views);
         if (els.likes) els.likes.textContent = num(current.likes);
         if (els.favs) els.favs.textContent = num(current.favs);
+        var root = window.__SITE_ROOT || '../';
         if (els.likeBtn) {
-            els.likeBtn.className = 'detail-btn' + (current.liked ? ' on' : '');
-            els.likeBtn.innerHTML = (current.liked ? T('已点赞') : T('点赞')) + ' <b>' + num(current.likes) + '</b>';
+            var liked = !!current.liked;
+            els.likeBtn.classList.toggle('on', liked);
+            els.likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+            els.likeBtn.innerHTML = '<svg width="18" height="18" aria-hidden="true"><use href="' + root +
+                'icons-ref.svg#icon-game-subscribe-bell' + (liked ? '-ring' : '') + '"></use></svg>' +
+                '<span class="game-subscribe-cta__label">' + (liked ? T('已点赞') : T('点赞')) + '</span>' +
+                '<b>' + num(current.likes) + '</b>';
         }
         if (els.favBtn) {
-            els.favBtn.className = 'detail-btn' + (current.fav ? ' on' : '');
-            els.favBtn.innerHTML = (current.fav ? T('已收藏') : T('收藏')) + ' <b>' + num(current.favs) + '</b>';
+            var fav = !!current.fav;
+            els.favBtn.classList.toggle('on', fav);
+            els.favBtn.title = fav ? T('已收藏') : T('收藏');
+            els.favBtn.innerHTML = '<svg width="18" height="18" aria-hidden="true"><use href="' + root +
+                'icons-ref.svg#' + (fav ? 'icon-heart-filled' : 'icon-heart') + '"></use></svg>';
         }
     }
 
