@@ -4624,6 +4624,14 @@
             fans = names;
         }
         var dio = d.disk_io || {};
+        var swap = d.swap || {};
+        var site = d.site || {};
+        var procInfo = d.proc_info || {};
+        var swapTxt = '未启用';
+        if (swap.total) {
+            swapTxt = fmtSize(swap.used) + ' / ' + fmtSize(swap.total) +
+                '（' + (Number(swap.percent) || 0).toFixed(0) + '%）';
+        }
         metrics.innerHTML =
             metric('处理器', esc(cpu.name || '—'), 'wide') +
             metric('CPU 温度', temp, '', tempTip) +
@@ -4631,6 +4639,8 @@
             metric('主频', freq) +
             metric('每核负载', perCore) +
             metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total), '', ' title="可用 ' + fmtSize(mem.available) + '"') +
+            metric('可用内存', fmtSize(mem.available)) +
+            metric('交换分区', swapTxt) +
             (d.board_temp !== null && d.board_temp !== undefined
                 ? metric('主板温度', Number(d.board_temp).toFixed(1) + ' °C') : '') +
             (d.fans && d.fans.length
@@ -4640,7 +4650,15 @@
             metric('开机时间', fmtClock(d.boot_time)) +
             metric('进程数', (d.procs || 0) + ' 个') +
             metric('系统', esc(d.os || '—')) +
-            metric('网络', '↑ ' + fmtRate(net.up) + '　↓ ' + fmtRate(net.down), 'wide');
+            metric('主机名', esc(d.host || '—')) +
+            metric('网络', '↑ ' + fmtRate(net.up) + '　↓ ' + fmtRate(net.down), 'wide') +
+            metric('网络累计', '↑ ' + fmtSize(net.sent) + '　↓ ' + fmtSize(net.recv)) +
+            metric('活动连接', (d.conns || 0) + ' 个') +
+            metric('在线用户', (site.online || 0) + ' 人') +
+            metric('注册用户', (site.users || 0) + ' 人') +
+            metric('资源 / 待审核', (site.resources || 0) + ' 个 / ' + (site.pending || 0) + ' 个') +
+            metric('后端进程', 'PID ' + (procInfo.pid || '—') + ' · ' + fmtSize(procInfo.mem) + ' · ' + (procInfo.threads || 0) + ' 线程') +
+            metric('后端运行', fmtUptime(procInfo.uptime));
 
         var disks = d.disks || [];
         if (!disks.length) {
