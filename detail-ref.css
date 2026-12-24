@@ -5951,6 +5951,21 @@ html[data-theme="dark"] .bdref .carou-card__art {
 .bdref .game-subscribe-box{grid-template-columns:1fr 40px;}
 .bdref .game-subscribe-cta b{margin-left:4px;font-weight:700;}
 .bdref .game-subscribe-cta.on{background:transparent;box-shadow:inset 0 0 0 1px var(--border-medium);color:var(--text-main);}
+/* 暗色下参考站的按钮背景用 var(--text-main)，在暗色里会变成白底白字，这里单独压回来 */
+html[data-theme="dark"] .bdref .game-subscribe-box .game-subscribe-cta {
+    background: rgba(255, 255, 255, .06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    color: var(--text-main);
+}
+html[data-theme="dark"] .bdref .game-subscribe-box .game-subscribe-cta:hover {
+    background: rgba(255, 255, 255, .12);
+    color: var(--text-white);
+}
+html[data-theme="dark"] .bdref .game-subscribe-box .game-subscribe-cta.on {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+    color: var(--text-main);
+}
 .bdref .detail-heart{display:grid;place-items:center;width:40px;height:40px;border:1px solid transparent;border-radius:var(--radius-full);background:#f4f4f5;color:var(--text-main);cursor:pointer;transition:background-color .2s,color .2s;}
 .bdref .detail-heart:hover{background:#ececee;}
 .bdref .detail-heart.on{color:#e2000e;}
