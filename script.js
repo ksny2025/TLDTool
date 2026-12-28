@@ -617,7 +617,8 @@
     function startPolling() {
         stopPolling();
         pollTimer = setInterval(function() {
-            if (document.getElementById('chat-page').classList.contains('active-page')) {
+            var page = document.getElementById('chat-page');
+            if (page && page.classList.contains('active-page')) {
                 loadMessages();
             }
         }, 3000);

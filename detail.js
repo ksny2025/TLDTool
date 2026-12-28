@@ -138,7 +138,9 @@
         if (!els.dls) return;
         apiGet('/api/downloads').then(function (res) {
             if (res && res.ok && res.downloads) {
-                var n = res.downloads[current.name] || 0;
+                // 下载次数在后端按资源 id 统计（name 只是旧客户端的兜底），这里两个都试一下
+                var dls = res.downloads || {};
+                var n = Number(dls[String(current.id)] || dls[RES.id] || dls[current.name] || 0) || 0;
                 els.dls.textContent = n;
                 if (els.dlCount) els.dlCount.textContent = n;
             }
@@ -261,7 +263,7 @@
 
         b.addEventListener('click', function (e) {
             var name = a.getAttribute('data-file') || '';
-            if (name) apiPost('/api/download', { name: name }).catch(function () {});
+            if (name) apiPost('/api/download', { id: RES.id, name: name }).catch(function () {});
             var openIt = function () {
                 if (multi && window.zninePickFile) window.zninePickFile(files, IPV6_BASE);
                 else window.open(href, '_blank', 'noopener');
@@ -285,7 +287,7 @@
             a.addEventListener('click', function () {
                 var name = a.getAttribute('data-file') || '';
                 if (!name) return;
-                apiPost('/api/download', { name: name }).catch(function () {});
+                apiPost('/api/download', { id: RES.id, name: name }).catch(function () {});
             });
             addIpv6Option(a);
         });
