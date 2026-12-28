@@ -419,4 +419,49 @@
             if (fb && coverImg.src.indexOf(fb) === -1) coverImg.src = fb;
         });
     }
+
+    // 截图灯箱：点截图不再跳新标签页，直接在页内放大查看
+    (function initLightbox() {
+        var links = document.querySelectorAll('.bdref .scrblock a');
+        if (!links.length) return;
+        var box = null;
+
+        function close() {
+            if (!box) return;
+            box.style.opacity = '0';
+            var el = box;
+            box = null;
+            setTimeout(function () {
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            }, 160);
+        }
+
+        function open(href) {
+            box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;' +
+                'justify-content:center;padding:24px;background:rgba(0,0,0,.86);' +
+                'opacity:0;transition:opacity .16s ease;cursor:zoom-out;';
+            var img = document.createElement('img');
+            img.src = href;
+            img.alt = '';
+            img.style.cssText = 'max-width:100%;max-height:100%;border-radius:10px;' +
+                'box-shadow:0 24px 60px rgba(0,0,0,.55);background:#111;';
+            box.appendChild(img);
+            box.addEventListener('click', close);
+            document.body.appendChild(box);
+            requestAnimationFrame(function () { if (box) box.style.opacity = '1'; });
+        }
+
+        links.forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href') || '';
+                if (!href) return;
+                e.preventDefault();
+                open(href);
+            });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') close();
+        });
+    })();
 })();
