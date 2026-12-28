@@ -2876,8 +2876,18 @@
     function setPmAvatar(url) {
         if (!pmAvatar) return;
         var name = (profileMe && profileMe.username) || getUsername() || '?';
-        if (url) {
-            pmAvatar.outerHTML = '<img class="avatar avatar-lg" id="pmAvatar" src="' + url + '?t=' + Date.now() + '" alt="">';
+        var safe = String(url || '').trim();
+        // 只接受 http(s)、站内绝对路径和 data 图片，其余一律忽略，避免拼进 src 里注入
+        if (safe && !/^(https?:)?\/\//i.test(safe) && safe.charAt(0) !== '/' && safe.indexOf('data:image/') !== 0) {
+            safe = '';
+        }
+        if (safe) {
+            safe = safe.replace(/["'<>]/g, function (c) {
+                return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+            });
+            pmAvatar.outerHTML = '<img class="avatar avatar-lg" id="pmAvatar" src="' + safe + '?t=' + Date.now() + '" alt="">';
+            // outerHTML 之后旧节点已经脱离文档，重新取一次，否则第二次换头像就不生效了
+            pmAvatar = document.getElementById('pmAvatar') || pmAvatar;
         } else {
             pmAvatar.textContent = name.charAt(0).toUpperCase();
         }
