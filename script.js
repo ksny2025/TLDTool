@@ -1333,7 +1333,6 @@
         var year = String(s.date || '').slice(0, 4);
         var h = '<article class="bz-top-item" data-id="' + esc(s.id) + '">';
         h += bzPosterHtml(s, 'bz-top-img');
-        h += '</div>';
         h += '<div class="bz-top-name">' + esc(s.name) + '</div>';
         h += '<div class="bz-top-sub">' + esc(year || (s.category || '')) + '</div>';
         h += '</article>';
@@ -1343,7 +1342,6 @@
     function bzFooterHtml(s) {
         var h = '<article class="bz-fn-item" data-id="' + esc(s.id) + '">';
         h += bzPosterHtml(s, 'bz-fn-img');
-        h += '</div>';
         h += '<span>' + esc(s.name) + '</span>';
         h += '</article>';
         return h;
