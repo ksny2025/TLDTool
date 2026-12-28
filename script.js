@@ -4551,6 +4551,10 @@
     var live = document.getElementById('sysLive');
     var metrics = document.getElementById('sysMetrics');
     var diskBox = document.getElementById('sysDisks');
+    var coresBox = document.getElementById('sysCores');
+    var coresGrid = document.getElementById('sysCoresGrid');
+    var coresMeta = document.getElementById('sysCoresMeta');
+    var hwBox = document.getElementById('sysHw');
     var gaugeCpu = document.getElementById('sysGaugeCpu');
     var gaugeMem = document.getElementById('sysGaugeMem');
     var ARC = 235.62;      // 270° 弧长：2 * PI * 50 * 0.75
@@ -4639,16 +4643,6 @@
         if (cpu.freq) {
             freq = cpu.freq >= 1000 ? (cpu.freq / 1000).toFixed(1) + ' GHz' : cpu.freq + ' MHz';
         }
-        var perCore = '—';
-        if (cpu.per_core && cpu.per_core.length) {
-            perCore = '<span style="display:inline-flex;gap:2px;align-items:flex-end;height:14px;vertical-align:middle">' +
-                cpu.per_core.map(function (p) {
-                    p = Math.max(0, Math.min(100, Number(p) || 0));
-                    var h = Math.max(2, Math.round(p * 0.14));
-                    var c = p >= 90 ? '#e5484d' : (p >= 70 ? '#f0a020' : '#3ecf8e');
-                    return '<i style="display:inline-block;width:3px;height:' + h + 'px;background:' + c + ';border-radius:1px"></i>';
-                }).join('') + '</span>';
-        }
         var fans = d.fans || [];
         var fanTxt = '—';
         if (fans.length) {
@@ -4671,10 +4665,12 @@
             metric('CPU 温度', temp, '', tempTip) +
             metric('核心 / 线程', (cpu.cores || 0) + ' 核 ' + (cpu.threads || 0) + ' 线程') +
             metric('主频', freq) +
-            metric('每核负载', perCore) +
             metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total), '', ' title="可用 ' + fmtSize(mem.available) + '"') +
             metric('可用内存', fmtSize(mem.available)) +
             metric('交换分区', swapTxt) +
+            (d.pagefile && d.pagefile.total
+                ? metric('虚拟内存', fmtSize(d.pagefile.used) + ' / ' + fmtSize(d.pagefile.total) +
+                    '（' + (Number(d.pagefile.percent) || 0).toFixed(0) + '%）') : '') +
             (d.board_temp !== null && d.board_temp !== undefined
                 ? metric('主板温度', Number(d.board_temp).toFixed(1) + ' °C') : '') +
             (d.fans && d.fans.length
@@ -4693,6 +4689,63 @@
             metric('资源 / 待审核', (site.resources || 0) + ' 个 / ' + (site.pending || 0) + ' 个') +
             metric('后端进程', 'PID ' + (procInfo.pid || '—') + ' · ' + fmtSize(procInfo.mem) + ' · ' + (procInfo.threads || 0) + ' 线程') +
             metric('后端运行', fmtUptime(procInfo.uptime));
+
+        // 每个逻辑核心（线程）单独一根柱子，比原来挤在一行里的 3px 小竖条清楚
+        var per = cpu.per_core || [];
+        if (coresBox && coresGrid) {
+            if (per.length) {
+                coresBox.hidden = false;
+                if (coresMeta) {
+                    coresMeta.textContent = (cpu.cores || '?') + ' 核 / ' + per.length + ' 线程';
+                }
+                coresGrid.innerHTML = per.map(function (p, i) {
+                    p = Math.max(0, Math.min(100, Number(p) || 0));
+                    var tone = p >= 90 ? ' is-danger' : (p >= 70 ? ' is-warn' : '');
+                    return '<div class="sys-core' + tone + '">' +
+                        '<div class="sys-core-bar"><i style="height:' + Math.max(3, Math.round(p)) + '%"></i></div>' +
+                        '<b>' + Math.round(p) + '%</b>' +
+                        '<span>CPU ' + i + '</span></div>';
+                }).join('');
+            } else {
+                coresBox.hidden = true;
+            }
+        }
+
+        // 硬件清单：主板 / 内存条 / 显卡 / BIOS，来自后端 WMI，后端一小时更新一次
+        var hw = d.hw || {};
+        var hwCpu = hw.cpu || {};
+        if (hwBox) {
+            var rows = [];
+            if (hwCpu.max_freq) rows.push(['最大主频', (hwCpu.max_freq / 1000).toFixed(1) + ' GHz']);
+            if (hwCpu.l3) rows.push(['三级缓存', (hwCpu.l3 / 1024).toFixed(1) + ' MB']);
+            (hw.mem_sticks || []).forEach(function (m, i) {
+                var line = fmtSize(m.size);
+                if (m.type) line += ' ' + m.type;
+                if (m.speed) line += ' · ' + m.speed + ' MHz';
+                if (m.model) line += ' · ' + m.model;
+                rows.push(['内存条 ' + (i + 1), line]);
+            });
+            (hw.gpus || []).forEach(function (g) {
+                var line = g.name || '';
+                if (g.vram) line += ' · ' + fmtSize(g.vram);
+                if (g.driver) line += ' · 驱动 ' + g.driver;
+                if (line) rows.push(['显卡', line]);
+            });
+            if (hw.board) rows.push(['主板', hw.board]);
+            if (hw.bios) rows.push(['BIOS', hw.bios]);
+            if (d.battery) {
+                rows.push(['电池', d.battery.percent + '% · ' + (d.battery.plugged ? '已接电源' : '电池供电')]);
+            }
+            if (rows.length) {
+                hwBox.hidden = false;
+                hwBox.innerHTML = rows.map(function (r) {
+                    return '<div class="sys-hw-row"><span class="k">' + r[0] + '</span>' +
+                        '<span class="v">' + esc(r[1]) + '</span></div>';
+                }).join('');
+            } else {
+                hwBox.hidden = true;
+            }
+        }
 
         var disks = d.disks || [];
         if (!disks.length) {

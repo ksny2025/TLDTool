@@ -3909,6 +3909,107 @@ html[data-theme] .bz-home .sys-metric .v small {
     color: var(--bz-ink-3);
 }
 
+/* —— 每个逻辑核心的实时负载 —— */
+html[data-theme] .bz-home .sys-cores {
+    margin-top: 14px;
+}
+
+html[data-theme] .bz-home .sys-cores-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--bz-ink);
+}
+
+html[data-theme] .bz-home .sys-cores-head span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--bz-ink-3);
+}
+
+html[data-theme] .bz-home .sys-cores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 8px;
+}
+
+html[data-theme] .bz-home .sys-core {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px 5px;
+    border-radius: 9px;
+    background: var(--bz-soft);
+}
+
+html[data-theme] .bz-home .sys-core-bar {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 34px;
+    border-radius: 5px;
+    background: rgba(127, 127, 127, .14);
+    overflow: hidden;
+}
+
+html[data-theme] .bz-home .sys-core-bar i {
+    display: block;
+    width: 100%;
+    background: #3ecf8e;
+    transition: height .45s ease;
+}
+
+html[data-theme] .bz-home .sys-core.is-warn .sys-core-bar i { background: #f0a020; }
+html[data-theme] .bz-home .sys-core.is-danger .sys-core-bar i { background: #e5484d; }
+
+html[data-theme] .bz-home .sys-core b {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--bz-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] .bz-home .sys-core span {
+    font-size: 10px;
+    color: var(--bz-ink-3);
+}
+
+/* —— 硬件清单 —— */
+html[data-theme] .bz-home .sys-hw {
+    margin-top: 14px;
+    padding: 2px 12px;
+    border-radius: 12px;
+    background: var(--bz-soft);
+}
+
+html[data-theme] .bz-home .sys-hw-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(127, 127, 127, .16);
+    font-size: 12.5px;
+}
+
+html[data-theme] .bz-home .sys-hw-row:last-child { border-bottom: 0; }
+
+html[data-theme] .bz-home .sys-hw-row .k {
+    flex: 0 0 74px;
+    color: var(--bz-ink-3);
+}
+
+html[data-theme] .bz-home .sys-hw-row .v {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--bz-ink);
+    word-break: break-word;
+}
+
 /* —— 硬盘 —— */
 html[data-theme] .bz-home .sys-disks {
     margin-top: 16px;
