@@ -3979,6 +3979,14 @@ html[data-theme] .bz-home .sys-core b {
     font-variant-numeric: tabular-nums;
 }
 
+html[data-theme] .bz-home .sys-core em {
+    font-size: 10px;
+    font-style: normal;
+    color: var(--bz-ink-3);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
 html[data-theme] .bz-home .sys-core span {
     font-size: 10px;
     color: var(--bz-ink-3);

@@ -4675,6 +4675,10 @@
                 ? metric('主板温度', Number(d.board_temp).toFixed(1) + ' °C') : '') +
             (d.fans && d.fans.length
                 ? metric('风扇', fanTxt, '', ' title="' + fans + '"') : '') +
+            (d.cpu_fan && d.cpu_fan.rpm
+                ? metric('CPU 风扇', Math.round(Number(d.cpu_fan.rpm)) + ' RPM', '',
+                    ' title="' + esc(d.cpu_fan.name || 'CPU 风扇') + '"')
+                : metric('CPU 风扇', '—', '', ' title="没有读到风扇转速（需要 LibreHardwareMonitor 支持）"')) +
             metric('磁盘读写', '↓ ' + fmtRate(dio.read) + '　↑ ' + fmtRate(dio.write)) +
             metric('已运行', fmtUptime(d.uptime)) +
             metric('开机时间', fmtClock(d.boot_time)) +
@@ -4701,9 +4705,12 @@
                 coresGrid.innerHTML = per.map(function (p, i) {
                     p = Math.max(0, Math.min(100, Number(p) || 0));
                     var tone = p >= 90 ? ' is-danger' : (p >= 70 ? ' is-warn' : '');
+                    var mhz = (cpu.freqs && cpu.freqs[i]) ? Number(cpu.freqs[i]) : 0;
+                    var fq = mhz ? (mhz >= 1000 ? (mhz / 1000).toFixed(1) + 'G' : Math.round(mhz) + 'M') : '—';
                     return '<div class="sys-core' + tone + '">' +
                         '<div class="sys-core-bar"><i style="height:' + Math.max(3, Math.round(p)) + '%"></i></div>' +
                         '<b>' + Math.round(p) + '%</b>' +
+                        '<em>' + fq + '</em>' +
                         '<span>CPU ' + i + '</span></div>';
                 }).join('');
             } else {
