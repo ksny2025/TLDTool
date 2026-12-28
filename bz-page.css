@@ -3910,6 +3910,12 @@ html[data-theme] .bz-home .sys-metric .v small {
 }
 
 /* —— 每个逻辑核心的实时负载 —— */
+html[data-theme] .bz-home .sys-cores,
+html[data-theme] .bz-home .sys-hw {
+    /* 仪表盘/参数是左右两栏，这两个块横跨整行，核心多了也看得清 */
+    grid-column: 1 / -1;
+}
+
 html[data-theme] .bz-home .sys-cores {
     margin-top: 14px;
 }
@@ -3932,7 +3938,7 @@ html[data-theme] .bz-home .sys-cores-head span {
 
 html[data-theme] .bz-home .sys-cores-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
     gap: 8px;
 }
 
