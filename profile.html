@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="style.css?v=20261202b">
     <link rel="stylesheet" href="fz-theme.css?v=15">
     <link rel="stylesheet" href="home-bz.css?v=10">
-    <link rel="stylesheet" href="bz-page.css?v=24">
+    <link rel="stylesheet" href="bz-page.css?v=25">
     <link rel="stylesheet" href="byrut.css?v=8">
 </head>
 <body data-nav="profile" data-has-app data-keep-title class="bz-home">
@@ -65,6 +65,28 @@
                             </div>
                         </div>
                         <div class="sys-metrics" id="sysMetrics"></div>
+                        <div class="sys-trends" id="sysTrends">
+                            <div class="sys-trend" data-k="cpu">
+                                <div class="sys-trend-head"><span>CPU 占用</span><b class="sys-trend-val">--</b></div>
+                                <div class="sys-trend-bars"></div>
+                                <div class="sys-trend-foot"><span>近 60 秒</span><span class="sys-trend-peak"></span></div>
+                            </div>
+                            <div class="sys-trend" data-k="mem">
+                                <div class="sys-trend-head"><span>内存占用</span><b class="sys-trend-val">--</b></div>
+                                <div class="sys-trend-bars"></div>
+                                <div class="sys-trend-foot"><span>近 60 秒</span><span class="sys-trend-peak"></span></div>
+                            </div>
+                            <div class="sys-trend" data-k="io">
+                                <div class="sys-trend-head"><span>磁盘读写</span><b class="sys-trend-val">--</b></div>
+                                <div class="sys-trend-bars"></div>
+                                <div class="sys-trend-foot"><span>近 60 秒</span><span class="sys-trend-peak"></span></div>
+                            </div>
+                            <div class="sys-trend" data-k="net">
+                                <div class="sys-trend-head"><span>网络吞吐</span><b class="sys-trend-val">--</b></div>
+                                <div class="sys-trend-bars"></div>
+                                <div class="sys-trend-foot"><span>近 60 秒</span><span class="sys-trend-peak"></span></div>
+                            </div>
+                        </div>
                         <div class="sys-cores" id="sysCores" hidden>
                             <div class="sys-cores-head">CPU 核心负载<span id="sysCoresMeta"></span></div>
                             <div class="sys-cores-grid" id="sysCoresGrid"></div>
@@ -120,7 +142,7 @@
 </footer>
 
 <script src="detail-manifest.js"></script>
-<script src="layout.js?v=20261225d"></script>
-<script src="script.js?v=20261226e"></script>
+<script src="layout.js?v=20261225e"></script>
+<script src="script.js?v=20261227a"></script>
 </body>
 </html>

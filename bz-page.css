@@ -3761,6 +3761,13 @@ html[data-theme] .bz-home .sys-live i {
 html[data-theme] .bz-home .sys-live.is-on i {
     background: var(--bz-green);
     box-shadow: 0 0 0 3px var(--bz-green-soft);
+    animation: sysPulse 2s ease-out infinite;
+}
+
+@keyframes sysPulse {
+    0% { box-shadow: 0 0 0 0 var(--bz-green-soft); }
+    70% { box-shadow: 0 0 0 5px rgba(0, 0, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
 }
 
 html[data-theme] .bz-home .sys-live.is-off i {
@@ -3907,6 +3914,86 @@ html[data-theme] .bz-home .sys-metric .v small {
     font-size: 11px;
     font-weight: 500;
     color: var(--bz-ink-3);
+}
+
+/* 数值变化时的一次性高亮（只在指定的几项上触发） */
+@keyframes sysBump {
+    0% { color: var(--bz-green); transform: translateY(-1px); }
+    60% { color: var(--bz-green); }
+    100% { color: var(--bz-ink); transform: none; }
+}
+
+html[data-theme] .bz-home .sys-metric .v.is-bump {
+    animation: sysBump .9s ease-out;
+}
+
+/* —— 趋势柱（最近 40 秒） —— */
+html[data-theme] .bz-home .sys-trends {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 2px;
+}
+
+html[data-theme] .bz-home .sys-trend {
+    min-width: 0;
+    padding: 9px 11px 8px;
+    border-radius: 11px;
+    background: var(--bz-soft);
+}
+
+html[data-theme] .bz-home .sys-trend-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 7px;
+    font-size: 11px;
+    color: var(--bz-ink-3);
+}
+
+html[data-theme] .bz-home .sys-trend-head .sys-trend-val {
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--bz-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme] .bz-home .sys-trend-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 42px;
+}
+
+html[data-theme] .bz-home .sys-trend-bars i {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 2%;
+    border-radius: 2px 2px 1px 1px;
+    background: var(--bz-green);
+    opacity: .8;
+    transition: height .5s cubic-bezier(.3, .7, .3, 1), opacity .35s, background .3s;
+}
+
+html[data-theme] .bz-home .sys-trend[data-k="mem"] .sys-trend-bars i { background: var(--bz-blue); }
+html[data-theme] .bz-home .sys-trend[data-k="io"] .sys-trend-bars i { background: #e0a044; }
+html[data-theme] .bz-home .sys-trend[data-k="net"] .sys-trend-bars i { background: #9a7cf0; }
+
+html[data-theme] .bz-home .sys-trend-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--bz-ink-3);
+    font-variant-numeric: tabular-nums;
 }
 
 /* —— 每个逻辑核心的实时负载 —— */
@@ -4135,6 +4222,10 @@ html[data-theme] .bz-home .sys-empty {
     html[data-theme] .bz-home .sys-metrics {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    html[data-theme] .bz-home .sys-trends {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 640px) {
@@ -4156,6 +4247,10 @@ html[data-theme] .bz-home .sys-empty {
 
     html[data-theme] .bz-home .sys-disk-list {
         grid-template-columns: 1fr;
+    }
+
+    html[data-theme] .bz-home .sys-trend-bars {
+        height: 34px;
     }
 }
 

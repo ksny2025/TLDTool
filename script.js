@@ -4555,12 +4555,21 @@
     var coresGrid = document.getElementById('sysCoresGrid');
     var coresMeta = document.getElementById('sysCoresMeta');
     var hwBox = document.getElementById('sysHw');
+    var trendBox = document.getElementById('sysTrends');
     var gaugeCpu = document.getElementById('sysGaugeCpu');
     var gaugeMem = document.getElementById('sysGaugeMem');
     var ARC = 235.62;      // 270° 弧长：2 * PI * 50 * 0.75
     var CIRC = 314.16;
     var busy = false;
     var timer = null;
+    var prevVals = {};
+    var diskSig = '';
+    // 只有这几项变化时才闪，其余（累计量、运行时长）每秒都在变，闪起来太吵
+    var BUMP = {
+        'CPU 温度': 1, '主频': 1, '磁盘读写': 1, '网络': 1,
+        '句柄数': 1, '接口请求': 1, '活动连接': 1, '进程数': 1,
+        '上下文切换': 1, '磁盘读写次数': 1
+    };
 
     function pad(n) {
         return n < 10 ? '0' + n : '' + n;
@@ -4617,9 +4626,74 @@
     }
 
     function metric(label, value, cls, attr) {
+        // 数值变了才闪一下，避免整屏每秒都在闪
+        var s = String(value);
+        var bump = (BUMP[label] && prevVals[label] !== undefined && prevVals[label] !== s) ? ' is-bump' : '';
+        prevVals[label] = s;
         return '<div class="sys-metric' + (cls ? ' ' + cls : '') + '">' +
             '<span class="k">' + label + '</span>' +
-            '<span class="v"' + (attr || '') + '>' + value + '</span></div>';
+            '<span class="v' + bump + '"' + (attr || '') + '>' + value + '</span></div>';
+    }
+
+    /* —— 趋势柱：40 格，每秒右移一格，柱高用 CSS transition 平滑过渡 —— */
+    var TREND_N = 40;
+    var trends = null;
+
+    function initTrends() {
+        if (!trendBox || trends) return;
+        trends = {};
+        ['cpu', 'mem', 'io', 'net'].forEach(function (k) {
+            var el = trendBox.querySelector('.sys-trend[data-k="' + k + '"]');
+            if (!el) return;
+            var barsEl = el.querySelector('.sys-trend-bars');
+            var html = '';
+            for (var i = 0; i < TREND_N; i++) html += '<i></i>';
+            barsEl.innerHTML = html;
+            trends[k] = {
+                bars: barsEl.children,
+                val: el.querySelector('.sys-trend-val'),
+                peakEl: el.querySelector('.sys-trend-peak'),
+                data: [],
+                peak: 0,
+                fmt: null
+            };
+        });
+    }
+
+    function pushTrend(k, v, valTxt, fmt) {
+        var t = trends && trends[k];
+        if (!t) return;
+        v = Math.max(0, Number(v) || 0);
+        t.data.push(v);
+        if (t.data.length > TREND_N) t.data.shift();
+        var top = 0;
+        for (var i = 0; i < t.data.length; i++) {
+            if (t.data[i] > top) top = t.data[i];
+        }
+        // 峰值缓慢回落，刻度不会因为一次尖峰永久压扁
+        t.peak = Math.max(top, t.peak * 0.94);
+        var denom = t.peak || 1;
+        var off = TREND_N - t.data.length;
+        for (var j = 0; j < TREND_N; j++) {
+            var bar = t.bars[j];
+            if (!bar) continue;
+            var val = j >= off ? t.data[j - off] : 0;
+            var h = val > 0 ? Math.max(6, Math.round(val / denom * 100)) : 2;
+            bar.style.height = h + '%';
+        }
+        if (t.val) t.val.textContent = valTxt;
+        if (t.peakEl && typeof fmt === 'function') t.peakEl.textContent = '▲' + fmt(t.peak);
+    }
+
+    function fmtPct(v) {
+        return Math.round(Number(v) || 0) + '%';
+    }
+
+    function fmtNum(n) {
+        n = Number(n) || 0;
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 10000) return (n / 1000).toFixed(1) + 'K';
+        return String(Math.round(n));
     }
 
     function render(d) {
@@ -4655,6 +4729,8 @@
         var swap = d.swap || {};
         var site = d.site || {};
         var procInfo = d.proc_info || {};
+        var req = d.req || {};
+        var load = cpu.load || [];
         var swapTxt = '未启用';
         if (swap.total) {
             swapTxt = fmtSize(swap.used) + ' / ' + fmtSize(swap.total) +
@@ -4665,6 +4741,9 @@
             metric('CPU 温度', temp, '', tempTip) +
             metric('核心 / 线程', (cpu.cores || 0) + ' 核 ' + (cpu.threads || 0) + ' 线程') +
             metric('主频', freq) +
+            metric('系统负载', load.length
+                ? load.map(function (x) { return Number(x).toFixed(2); }).join(' / ')
+                : '—', '', ' title="1 / 5 / 15 分钟平均负载（Windows 上为模拟值）"') +
             metric('内存占用', fmtSize(mem.used) + ' / ' + fmtSize(mem.total), '', ' title="可用 ' + fmtSize(mem.available) + '"') +
             metric('可用内存', fmtSize(mem.available)) +
             metric('交换分区', swapTxt) +
@@ -4680,19 +4759,35 @@
                     ' title="' + esc(d.cpu_fan.name || 'CPU 风扇') + '"')
                 : metric('CPU 风扇', '—', '', ' title="没有读到风扇转速（需要 LibreHardwareMonitor 支持）"')) +
             metric('磁盘读写', '↓ ' + fmtRate(dio.read) + '　↑ ' + fmtRate(dio.write)) +
+            metric('磁盘读写次数', '读 ' + (dio.riops || 0) + ' · 写 ' + (dio.wiops || 0) + ' 次/秒') +
             metric('已运行', fmtUptime(d.uptime)) +
             metric('开机时间', fmtClock(d.boot_time)) +
             metric('进程数', (d.procs || 0) + ' 个') +
             metric('系统', esc(d.os || '—')) +
             metric('主机名', esc(d.host || '—')) +
             metric('网络', '↑ ' + fmtRate(net.up) + '　↓ ' + fmtRate(net.down), 'wide') +
+            metric('主网卡', esc(net.nic || '—') + (net.nic ? '　↑ ' + fmtRate(net.nic_up) + '　↓ ' + fmtRate(net.nic_down) : ''),
+                '', ' title="当前流量最大的那块网卡（已排除回环 / 虚拟网卡）"') +
             metric('网络累计', '↑ ' + fmtSize(net.sent) + '　↓ ' + fmtSize(net.recv)) +
             metric('活动连接', (d.conns || 0) + ' 个') +
+            metric('上下文切换', fmtNum(d.ctx) + ' / 秒 · 中断 ' + fmtNum(d.intr) + ' / 秒') +
             metric('在线用户', (site.online || 0) + ' 人') +
             metric('注册用户', (site.users || 0) + ' 人') +
             metric('资源 / 待审核', (site.resources || 0) + ' 个 / ' + (site.pending || 0) + ' 个') +
+            metric('接口请求', (req.min || 0) + ' 次/分' + (req.qps ? ' · ' + Number(req.qps).toFixed(1) + ' QPS' : ''),
+                '', ' title="后端最近 60 秒收到的请求数（含接口与文件）"') +
             metric('后端进程', 'PID ' + (procInfo.pid || '—') + ' · ' + fmtSize(procInfo.mem) + ' · ' + (procInfo.threads || 0) + ' 线程') +
+            metric('句柄数', (d.handles || 0) + ' 个', '', ' title="后端进程当前打开的内核句柄数"') +
             metric('后端运行', fmtUptime(procInfo.uptime));
+
+        // 趋势柱：40 格 ≈ 最近 40 秒
+        initTrends();
+        pushTrend('cpu', cpu.percent, ((Number(cpu.percent) || 0).toFixed(1)) + '%', fmtPct);
+        pushTrend('mem', mem.percent, ((Number(mem.percent) || 0).toFixed(0)) + '%', fmtPct);
+        var ioTotal = (Number(dio.read) || 0) + (Number(dio.write) || 0);
+        pushTrend('io', ioTotal, fmtRate(ioTotal), fmtRate);
+        var netTotal = (Number(net.up) || 0) + (Number(net.down) || 0);
+        pushTrend('net', netTotal, '↑' + fmtRate(net.up) + ' ↓' + fmtRate(net.down), fmtRate);
 
         // 每个逻辑核心（线程）单独一根柱子，比原来挤在一行里的 3px 小竖条清楚
         var per = cpu.per_core || [];
@@ -4702,17 +4797,37 @@
                 if (coresMeta) {
                     coresMeta.textContent = (cpu.cores || '?') + ' 核 / ' + per.length + ' 线程';
                 }
-                coresGrid.innerHTML = per.map(function (p, i) {
-                    p = Math.max(0, Math.min(100, Number(p) || 0));
-                    var tone = p >= 90 ? ' is-danger' : (p >= 70 ? ' is-warn' : '');
-                    var mhz = (cpu.freqs && cpu.freqs[i]) ? Number(cpu.freqs[i]) : 0;
-                    var fq = mhz ? (mhz >= 1000 ? (mhz / 1000).toFixed(1) + 'G' : Math.round(mhz) + 'M') : '—';
-                    return '<div class="sys-core' + tone + '">' +
-                        '<div class="sys-core-bar"><i style="height:' + Math.max(3, Math.round(p)) + '%"></i></div>' +
-                        '<b>' + Math.round(p) + '%</b>' +
-                        '<em>' + fq + '</em>' +
-                        '<span>CPU ' + i + '</span></div>';
-                }).join('');
+                // 结构不变时只改柱子高度，CSS transition 才能看到逐秒的平滑变化
+                var coreNodes = coresGrid.children;
+                if (coreNodes.length !== per.length) {
+                    coresGrid.innerHTML = per.map(function (p, i) {
+                        p = Math.max(0, Math.min(100, Number(p) || 0));
+                        var tone = p >= 90 ? ' is-danger' : (p >= 70 ? ' is-warn' : '');
+                        var mhz = (cpu.freqs && cpu.freqs[i]) ? Number(cpu.freqs[i]) : 0;
+                        var fq = mhz ? (mhz >= 1000 ? (mhz / 1000).toFixed(1) + 'G' : Math.round(mhz) + 'M') : '—';
+                        return '<div class="sys-core' + tone + '">' +
+                            '<div class="sys-core-bar"><i style="height:' + Math.max(3, Math.round(p)) + '%"></i></div>' +
+                            '<b>' + Math.round(p) + '%</b>' +
+                            '<em>' + fq + '</em>' +
+                            '<span>CPU ' + i + '</span></div>';
+                    }).join('');
+                } else {
+                    for (var ci = 0; ci < per.length; ci++) {
+                        var node = coreNodes[ci];
+                        var pv = Math.max(0, Math.min(100, Number(per[ci]) || 0));
+                        var toneCls = pv >= 90 ? ' is-danger' : (pv >= 70 ? ' is-warn' : '');
+                        if (node.className !== 'sys-core' + toneCls) node.className = 'sys-core' + toneCls;
+                        var barI = node.querySelector('.sys-core-bar i');
+                        if (barI) barI.style.height = Math.max(3, Math.round(pv)) + '%';
+                        var bEl = node.querySelector('b');
+                        var bt = Math.round(pv) + '%';
+                        if (bEl && bEl.textContent !== bt) bEl.textContent = bt;
+                        var mhz2 = (cpu.freqs && cpu.freqs[ci]) ? Number(cpu.freqs[ci]) : 0;
+                        var fq2 = mhz2 ? (mhz2 >= 1000 ? (mhz2 / 1000).toFixed(1) + 'G' : Math.round(mhz2) + 'M') : '—';
+                        var emEl = node.querySelector('em');
+                        if (emEl && emEl.textContent !== fq2) emEl.textContent = fq2;
+                    }
+                }
             } else {
                 coresBox.hidden = true;
             }
@@ -4755,9 +4870,15 @@
         }
 
         var disks = d.disks || [];
+        var phys = d.physical || [];
+        // 分区块只有分区/硬盘变了才重建，其余时间只改进度条宽度，容量变化会平滑过渡
+        var sig = disks.map(function (dk) { return dk.mount + '|' + (dk.label || '') + '|' + dk.total; }).join(',') +
+            '#' + phys.map(function (p) { return p.model + '|' + p.total + '|' + p.temp; }).join(',');
         if (!disks.length) {
+            diskSig = '';
             diskBox.innerHTML = '<div class="sys-disk-head">存储<span>未检测到分区</span></div>';
-        } else {
+        } else if (sig !== diskSig) {
+            diskSig = sig;
             var items = disks.map(function (dk) {
                 var pct = Math.max(0, Math.min(100, Number(dk.percent) || 0));
                 var barCls = pct >= 97 ? ' is-danger' : (pct >= 90 ? ' is-warn' : '');
@@ -4769,7 +4890,6 @@
                     '<div class="sys-disk-bar' + barCls + '"><i style="width:' + pct + '%"></i></div>' +
                     '</li>';
             }).join('');
-            var phys = d.physical || [];
             var physLine = '';
             if (phys.length) {
                 physLine = '<div class="sys-disk-phys">' + phys.map(function (p) {
@@ -4782,6 +4902,22 @@
                 '<div class="sys-disk-head">存储<span>' +
                 (phys.length ? phys.length + ' 块硬盘 · ' : '') + disks.length + ' 个分区</span></div>' +
                 '<ul class="sys-disk-list">' + items + '</ul>' + physLine;
+        } else {
+            var liList = diskBox.querySelectorAll('.sys-disk-item');
+            for (var di = 0; di < disks.length && di < liList.length; di++) {
+                var dp = Math.max(0, Math.min(100, Number(disks[di].percent) || 0));
+                var dbar = liList[di].querySelector('.sys-disk-bar');
+                if (dbar) {
+                    var dbarCls = 'sys-disk-bar' +
+                        (dp >= 97 ? ' is-danger' : (dp >= 90 ? ' is-warn' : ''));
+                    if (dbar.className !== dbarCls) dbar.className = dbarCls;
+                    var dbarI = dbar.querySelector('i');
+                    if (dbarI) dbarI.style.width = dp + '%';
+                }
+                var dem = liList[di].querySelector('.sys-disk-top em');
+                var dtxt = fmtSize(disks[di].used) + ' / ' + fmtSize(disks[di].total);
+                if (dem && dem.textContent !== dtxt) dem.textContent = dtxt;
+            }
         }
 
         var now = new Date();
