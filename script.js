@@ -4654,8 +4654,7 @@
                 val: el.querySelector('.sys-trend-val'),
                 peakEl: el.querySelector('.sys-trend-peak'),
                 data: [],
-                peak: 0,
-                fmt: null
+                peak: 0
             };
         });
     }
@@ -4767,7 +4766,7 @@
             metric('主机名', esc(d.host || '—')) +
             metric('网络', '↑ ' + fmtRate(net.up) + '　↓ ' + fmtRate(net.down), 'wide') +
             metric('主网卡', esc(net.nic || '—') + (net.nic ? '　↑ ' + fmtRate(net.nic_up) + '　↓ ' + fmtRate(net.nic_down) : ''),
-                '', ' title="当前流量最大的那块网卡（已排除回环 / 虚拟网卡）"') +
+                'wide', ' title="当前流量最大的那块网卡（已排除回环 / 虚拟网卡）"') +
             metric('网络累计', '↑ ' + fmtSize(net.sent) + '　↓ ' + fmtSize(net.recv)) +
             metric('活动连接', (d.conns || 0) + ' 个') +
             metric('上下文切换', fmtNum(d.ctx) + ' / 秒 · 中断 ' + fmtNum(d.intr) + ' / 秒') +
