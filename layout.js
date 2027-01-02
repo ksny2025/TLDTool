@@ -778,6 +778,8 @@
         '句柄数': 'Handles',
         '网络吞吐': 'Net throughput',
         '近 60 秒': 'Last 60s',
+        '上传通道': 'Upload channel',
+        '还没有上传记录': 'No uploads yet',
         '未启用': 'Disabled',
         '系统': 'OS',
         '网络': 'Network',

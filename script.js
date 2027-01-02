@@ -2467,9 +2467,9 @@
     });
 
     // 先把文件传到 /api/upload_file，拿到本站直链后再提交资源
-    function uploadAndSubmit(file, payload) {
-        saveBtn.textContent = T('上传中…');
-        fetch('/api/upload_file', {
+    // base 为空串表示走主站接口（相对路径，远程站点会被自动拼成隧道地址）
+    function postUploadFile(base, file) {
+        return fetch(base + '/api/upload_file', {
             method: 'POST',
             headers: {
                 'Authorization': 'Bearer ' + getToken(),
@@ -2477,11 +2477,31 @@
             },
             body: file
         }).then(function(r) {
-            return r.json().then(function(j) {
-                if (!r.ok || !j.ok) throw new Error(j.error || '文件上传失败');
-                return j;
+            return r.json().catch(function() { return {}; }).then(function(j) {
+                if (r.ok && j && j.ok) return j;
+                var err = new Error((j && j.error) || ('文件上传失败（' + r.status + '）'));
+                err.status = r.status;
+                throw err;
             });
-        }).then(function(j) {
+        });
+    }
+
+    // 浏览器能直连 IPv6（且 v6 服务探活通过）时优先走 IPv6：不经过内网穿透隧道，速度更快。
+    // 失败只在网络层静默回落到主站接口，全程不给用户任何提示。
+    function uploadAndSubmit(file, payload) {
+        saveBtn.textContent = T('上传中…');
+        var bases = [''];
+        if (window.__ipv6Base && window.__ipv6Ok) bases = [window.__ipv6Base, ''];
+        var idx = 0;
+        function tryNext() {
+            var base = bases[idx++];
+            return postUploadFile(base, file).catch(function(err) {
+                var retryable = !err.status || err.status >= 500;
+                if (retryable && idx < bases.length) return tryNext();
+                throw err;
+            });
+        }
+        tryNext().then(function(j) {
             payload.url = j.url;
             if (!document.getElementById('swSize').value) {
                 document.getElementById('swSize').value = (j.size / 1048576).toFixed(2) + ' MB';
@@ -4556,6 +4576,9 @@
     var coresMeta = document.getElementById('sysCoresMeta');
     var hwBox = document.getElementById('sysHw');
     var trendBox = document.getElementById('sysTrends');
+    var upBox = document.getElementById('sysUploads');
+    var upList = document.getElementById('sysUpList');
+    var upState = document.getElementById('sysUpState');
     var gaugeCpu = document.getElementById('sysGaugeCpu');
     var gaugeMem = document.getElementById('sysGaugeMem');
     var ARC = 235.62;      // 270° 弧长：2 * PI * 50 * 0.75
@@ -4613,6 +4636,12 @@
     function fmtClock(ts) {
         var d = new Date((Number(ts) || 0) * 1000);
         return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function fmtClockSec(ts) {
+        var d = new Date((Number(ts) || 0) * 1000);
+        return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+            pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
     }
 
     function setGauge(el, pct, baseTone) {
@@ -4916,6 +4945,35 @@
                 var dem = liList[di].querySelector('.sys-disk-top em');
                 var dtxt = fmtSize(disks[di].used) + ' / ' + fmtSize(disks[di].total);
                 if (dem && dem.textContent !== dtxt) dem.textContent = dtxt;
+            }
+        }
+
+        // 上传通道：最近几次上传走的是 IPv6 直连还是主站隧道，只有管理员能看
+        var ups = d.uploads || [];
+        if (upBox && upList) {
+            upBox.hidden = false;
+            var v6n = 0;
+            var rows = ups.map(function (u) {
+                var isV6 = u.channel === 'v6';
+                if (isV6) v6n++;
+                var ms = Number(u.ms) || 0;
+                var size = Number(u.size) || 0;
+                var took = ms >= 1000 ? (ms / 1000).toFixed(1) + ' 秒' : ms + ' ms';
+                var rate = (ms > 0 && size > 0) ? fmtRate(size / (ms / 1000)) : '—';
+                return '<li class="sys-up-item">' +
+                    '<em class="ch' + (isV6 ? ' is-v6' : '') + '">' + (isV6 ? 'IPv6' : 'IPv4') + '</em>' +
+                    '<span class="nm" title="' + esc(u.name || u.stored || '') + '">' +
+                        esc(u.name || u.stored || '文件') + '</span>' +
+                    '<span class="sz">' + fmtSize(size) + ' · ' + took + ' · ' + rate + '</span>' +
+                    '<span class="tm">' + fmtClockSec(u.ts) + (u.by ? ' · ' + esc(u.by) : '') + '</span>' +
+                    '</li>';
+            }).join('');
+            upList.innerHTML = rows || '<li class="sys-up-empty">还没有上传记录</li>';
+            if (upState) {
+                var v6ok = !!window.__ipv6Ok;
+                upState.innerHTML = '直连 IPv6：<b class="' + (v6ok ? 'ok' : 'no') + '">' +
+                    (v6ok ? '可用' : '不可用') + '</b>' +
+                    (ups.length ? '　最近 ' + ups.length + ' 次：IPv6 ' + v6n + ' / IPv4 ' + (ups.length - v6n) : '');
             }
         }
 
